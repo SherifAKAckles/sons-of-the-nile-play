@@ -1,0 +1,321 @@
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #201c17; }
+#nile { position: relative; width: 100%; height: 100%; isolation: isolate; }
+.nile-unavailable { display: grid; align-content: center; justify-items: center; padding: 1rem; box-sizing: border-box; font: 1rem system-ui; color: #f1e4c7; text-align: center; }
+.nile-unavailable button { padding: .75rem 1rem; border: 1px solid #aa8651; background: #ebd4a5; color: #211a13; cursor: pointer; }
+#nile #loadPanel { background: radial-gradient(ellipse at 48% 65%, #493627, #171e1d 75%); }
+#nile #titlePanel { box-sizing: border-box; align-items: flex-end; justify-content: flex-start; padding: clamp(16px, 4.5vw, 68px); background: linear-gradient(90deg, #151815d9, #1518157a 42%, #15181500 75%), linear-gradient(0deg, #151815da, #15181500 64%); }
+#nile #titlePanel .card, #nile #loadPanel .card { box-sizing: border-box; background: #222823f2; color: #f5e4c0; border: 1px solid #b7955c; box-shadow: 0 12px 48px #12191090; }
+#nile #titlePanel .card { width: min(100%, 455px); text-align: left; padding: clamp(14px, 2.5vw, 30px); position: relative; border-radius: 2px; max-height: 100% !important; overflow: auto; }
+#nile #titlePanel .card::before { content: ''; position: absolute; background: #b7955c; left: 0; right: 0; top: 4px; height: 1px; opacity: .55; }
+#nile #titlePanel .card h1 { margin: 0 0 .4rem; max-width: 10ch; color: #f5e4c0; font-weight: 500; line-height: .97; font-size: clamp(30px, 5.2vw, 64px); -webkit-text-stroke: 0; letter-spacing: -.045em; text-shadow: none; }
+#nile #titlePanel .card p:nth-of-type(1), #nile #titlePanel .card p:nth-of-type(2) { display: block; opacity: 1; font-size: 14px; line-height: 1.4; margin: .6rem 0; color: #f0e0bc; }
+#nile #titlePanel .card .row { justify-content: flex-start; gap: .45rem; flex-wrap: wrap; }
+#nile #titlePanel #startBtn { animation: none; color: #251f15; background: #e7c682; border: 1px solid #f3d99b; box-shadow: none; font-size: 16px; padding: 10px 15px; min-height: 42px; }
+#nile #titlePanel #startBtn:hover { background: #f9dfa0; }
+#nile #titlePanel #fpsBtn { display: none; }
+#nile #topbar { background: linear-gradient(180deg,#151b17e8,#151b1780 78%, transparent); }
+#nile #hpwrap { border-radius: 0; }
+#nile #banner { color: #f7e6b7; text-shadow: 0 2px 4px #1d231c, 0 0 12px #231c15; }
+#nile button:focus-visible { outline: 2px solid #fff5d7; outline-offset: 3px; }
+@media (max-width: 560px), (max-height: 500px) {
+  #nile #titlePanel { padding: 12px; }
+  #nile #titlePanel .card { width: min(100%, 385px); }
+  #nile #titlePanel .card h1 { max-width: none; }
+  #nile #titlePanel .card .tagline { font-size: 12px; line-height: 1.35; margin: .45rem 0; }
+}
+#nile #titlePanel .card { display: flex; flex-direction: column; }
+#nile #titlePanel .card h1 { order: -3; }
+#nile #titlePanel .card > .row:last-child { order: -2; margin: .55rem 0; }
+#nile #titlePanel #titleStats, #nile #titlePanel #riteInfo { font-size: 13px; margin: .22rem 0; }
+#nile #titlePanel .card > .row:not(:last-child) { margin-top: .5rem; }
+#nile #titlePanel #chestBtn { background: #34453e !important; border: 1px solid #ad935e !important; color: #f3dfb3 !important; box-shadow: none; }
+#nile #titlePanel #templeBtn0 { color: #f4e6c3; background: #353d33; border: 1px solid #ad935e; box-shadow: none; min-height: 42px; }
+#nile #titlePanel #buildStamp { position: absolute !important; opacity: .56; bottom: 8px; }
+@media (max-height: 600px) {
+  #nile #titlePanel .card h1 { font-size: clamp(27px, 4.5vw, 48px); }
+}
+
+#nile #btnJump {
+  right: 183px;
+  bottom: 43px;
+  border-color: #d9cfac;
+  color: #fff2ce;
+}
+@media (max-height: 560px), (max-width: 560px) {
+  #nile #btnJump { right: 157px; bottom: 12px; }
+}
+@media (max-height: 470px) {
+  #nile #btnJump { right: 142px; bottom: 8px; }
+}
+#nile .nile-sequence { pointer-events: none; position: absolute; z-index: 8; top: 60px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; padding: 5px 9px; color: #fae7bf; background: #211e17cf; border: 1px solid #aa8d57; font: 13px Georgia, serif; white-space: nowrap; }
+#nile .nile-sequence[data-step="0"] { display: none; }
+#nile .nile-sequence i { width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid #cfaa63; }
+#nile .nile-sequence[data-step="1"] i:nth-of-type(1), #nile .nile-sequence[data-step="2"] i:nth-of-type(-n+2), #nile .nile-sequence[data-step="3"] i:nth-of-type(-n+3), #nile .nile-sequence[data-step="4"] i { background: #f2c577; }
+@media (max-width: 500px) { #nile .nile-sequence { top: 83px; } }
+
+#nile .dmg.slam { color: #fff0c7; font-size: 14px; letter-spacing: .035em; text-shadow: 0 1px 2px #251d17, 0 0 5px #251d17; }
+
+#nile #trainingBtn { background:#353d33; color:#f4e6c3; border:1px solid #ad935e; padding:8px 12px; min-height:42px; }
+#nile #templePanel { padding:12px; box-sizing:border-box; background:#131a17b8; }
+#nile #templePanel .card { width:min(96%,720px); max-height:92%; text-align:left; background:#212923; color:#f6e6c7; border:1px solid #ba9b65; box-shadow:0 22px 65px #16130db0; border-radius:5px; }
+#nile #templePanel .card h2 { color:#f3d79d; font:400 clamp(25px,4vw,40px) Georgia,serif; margin:0 0 .65rem; }
+#nile .market-balances { display:flex; gap:.8rem; flex-wrap:wrap; margin-bottom:.7rem; color:#e1ca98; font:14px system-ui,sans-serif; }
+#nile .market-tabs { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:.65rem; }
+#nile .market-tabs button, #nile .market-item button { min-height:38px; padding:6px 10px; border:1px solid #9b8256; border-radius:3px; background:#334039; color:#f8e8c8; font:600 13px system-ui,sans-serif; cursor:pointer; }
+#nile .market-tabs button[aria-pressed="true"] { background:#e4c37e; color:#242117; }
+#nile .market-items { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:7px; }
+#nile .market-item { display:flex; justify-content:space-between; gap:.55rem; align-items:center; padding:.65rem; background:#2b352d; border:1px solid #5d5942; }
+#nile .market-item small { display:block; margin:.2rem 0 0; color:#e3d7b8; font:13px/1.35 system-ui,sans-serif; }
+#nile .market-item button { flex-shrink:0; background:#deb970; color:#272313; }
+#nile .market-item button:disabled { opacity:.76; background:#33382e; color:#e2d3ac; cursor:default; }
+#nile .yard-head, #nile .yard-controls { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+#nile .yard-controls { margin-top:6px; }
+#nile .yard-head output { flex:1; margin-left:.5rem; }
+#nile .training-active #topbar, #nile .training-active #rite { visibility:hidden; }
+#nile #btnTechnique { left:20px; bottom:174px; width:52px; height:48px; border-color:#d1af73; }
+
+/* Keep the middle of the viewport for the fighter and the targets. */
+#nile .yard-hud {
+  position:absolute; inset:0; z-index:8; pointer-events:none;
+  color:#f5eddd; font:13px/1.2 system-ui,sans-serif;
+  --yard-left:max(12px, env(safe-area-inset-left));
+  --yard-right:max(12px, env(safe-area-inset-right));
+  --yard-top:max(10px, env(safe-area-inset-top));
+}
+#nile .yard-hud[hidden], #nile .yard-setup [hidden] { display:none !important; }
+#nile .yard-readout {
+  position:absolute; top:var(--yard-top); left:var(--yard-left);
+  display:flex; align-items:center; gap:8px; max-width:calc(100% - 112px);
+  min-height:36px; padding:0 9px;
+  background:#1e2721dc; border-left:2px solid #bd9d66;
+}
+#nile .yard-readout strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+#nile .yard-readout output { color:#e2bd7f; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#nile .yard-config {
+  position:absolute; top:var(--yard-top); right:var(--yard-right); pointer-events:auto;
+  min-width:57px; min-height:40px; border:1px solid #a28c60; border-radius:4px;
+  background:#232c26; color:#faedda; font:600 13px system-ui,sans-serif;
+}
+#nile .yard-return {
+  position:absolute; top:calc(var(--yard-top) + 46px); right:var(--yard-right); pointer-events:auto;
+  min-height:40px; padding:0 12px; border:1px solid #a28c60; border-radius:4px;
+  background:#2b2418; color:#ffe9a3; font:600 12.5px system-ui,sans-serif; letter-spacing:.3px;
+}
+#nile .yard-return:active { background:#4a3a1c; }
+#nile .yard-keys {
+  position:absolute; bottom:14px; left:var(--yard-left); margin:0; padding:4px 7px;
+  border-radius:3px; color:#f8e9cc; background:#202921d7; white-space:pre;
+}
+#nile .training-active :is(#topbar,#rite,#muteBtn,.nile-sequence) { visibility:hidden; }
+#nile .training-active #touchUI :is(#btnJump,#btnDash,#btnBlock,#btnAbility) { display:none; }
+#nile .nile-wrap:not([data-yard="moves"]) #touchUI #btnTechnique { display:none; }
+/* In the arena the same button appears only when a technique is equipped and ready,
+   so the six combat buttons keep their places and nothing is added permanently. */
+#nile .nile-wrap.tech-ready:not([data-yard="moves"]) #touchUI #btnTechnique { display:block; right:16px; bottom:196px; border-color:#ffd75e; }
+@media (max-width:520px){
+  #nile .nile-wrap.tech-ready:not([data-yard="moves"]) #touchUI #btnTechnique { right:16px; bottom:176px; }
+}
+#nile .yard-paused #touchUI { visibility:hidden; }
+#nile #btnTechnique { left:20px; bottom:174px; width:52px; height:48px; border-color:#d1af73; }
+#nile .training-active #touchUI { --thumb-side:max(14px, env(safe-area-inset-right)); --thumb-base:max(17px, env(safe-area-inset-bottom)); }
+#nile .training-active #touchUI :is(#btnTechnique,#btnSlash) {
+  left:auto; right:var(--thumb-side); bottom:var(--thumb-base);
+  width:68px; height:48px; border-radius:24px; border:1px solid #b69862;
+  color:#f8edda; background:#263029ed; font:600 12px system-ui,sans-serif; letter-spacing:0;
+}
+#nile .training-active #touchUI #btnTechnique { font-size:10.5px; }
+#nile [data-yard="moves"] #touchUI #btnSlash { bottom:calc(var(--thumb-base) + 56px); }
+#nile [data-yard="moves"] #touchUI #btnTechnique, #nile [data-yard="range"] #touchUI #btnSlash {
+  border-color:#efce8d; color:#211e16; background:#dfbe80;
+}
+#nile .training-active #touchUI #stick {
+  left:max(14px, env(safe-area-inset-left)); bottom:var(--thumb-base); width:78px; height:78px;
+  background:#2e36294d; border:1px solid #ddc496; box-shadow:inset 0 0 0 3px #272b2330;
+}
+#nile .training-active #touchUI #stickKnob { width:32px; height:32px; left:22px; top:22px; background:#e4cca485; }
+@media (pointer:coarse) { #nile .yard-keys { display:none; } }
+@media (max-height:330px) {
+  #nile .training-active #touchUI { --thumb-base:max(10px, env(safe-area-inset-bottom)); }
+  #nile .training-active #touchUI :is(#btnTechnique,#btnSlash) { height:44px; width:64px; }
+  #nile [data-yard="moves"] #touchUI #btnSlash { bottom:calc(var(--thumb-base) + 49px); }
+}
+#nile .yard-setup {
+  width:min(410px,calc(100% - 24px)); max-height:calc(100% - 20px); overflow:auto;
+  box-sizing:border-box; padding:18px; background:#242e27; color:#f7ebd7;
+  border:1px solid #b29b75; border-radius:8px; box-shadow:0 16px 54px #17150ed6;
+  font:14px/1.35 system-ui,sans-serif; user-select:none;
+}
+#nile .yard-setup::backdrop { background:#111611a8; }
+#nile .yard-setup header, #nile .yard-setup footer, #nile .yard-equip {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+#nile .yard-setup header { margin-bottom:12px; }
+#nile .yard-setup h2 { font:400 23px/1 Georgia,serif; margin:0; }
+#nile .yard-setup .yard-total { color:#e2bd7f; }
+#nile .yard-switch { display:flex; gap:5px; }
+#nile .yard-switch button { flex:1; }
+#nile .yard-setup :is(button,select) {
+  min-height:42px; color:#f7ebd7; background:#303d33;
+  border:1px solid #827452; border-radius:4px; padding:6px 10px;
+  font:600 13px system-ui,sans-serif; cursor:pointer;
+}
+#nile .yard-setup button[aria-pressed="true"], #nile .yard-setup [data-yard="resume"] {
+  background:#e3c48c; color:#272217; border-color:#e3c48c;
+}
+#nile .yard-setup .yard-technique, #nile .yard-setup .yard-markers { margin:12px 0; }
+#nile .yard-setup select { display:block; width:100%; margin-top:5px; }
+#nile .yard-equip { min-height:20px; margin-top:5px; }
+#nile .yard-equip small { color:#dfcda9; }
+#nile .yard-markers .yard-switch { margin-top:5px; }
+#nile .yard-setup footer { padding-top:9px; border-top:1px solid #5c5945; }
+#nile .yard-setup .yard-leave { border-color:transparent; background:transparent; }
+@media (max-height:315px) {
+  #nile .yard-setup { padding:10px 13px; }
+  #nile .yard-setup header, #nile .yard-setup .yard-technique, #nile .yard-setup .yard-markers { margin:6px 0; }
+  #nile .yard-setup :is(button,select) { min-height:34px; }
+}
+
+@media (pointer:coarse) {
+  #nile .nile-wrap:not(.training-active) #touchUI {
+    --arena-right:max(12px, env(safe-area-inset-right));
+    --arena-bottom:max(14px, env(safe-area-inset-bottom));
+    --arena-gap:7px;
+    --arena-button:46px;
+  }
+  #nile .nile-wrap:not(.training-active) #touchUI .tbtn {
+    width:var(--arena-button); height:var(--arena-button);
+    left:auto; top:auto; border:1px solid #bc9e68;
+    background:#242c25e8; color:#fbecd2;
+    font:600 10px system-ui,sans-serif; letter-spacing:0;
+  }
+  #nile .nile-wrap:not(.training-active) #touchUI #btnSlash {
+    right:var(--arena-right); bottom:var(--arena-bottom); width:56px; height:56px;
+    background:#dfbe80; border-color:#edcd96; color:#241f17;
+  }
+  #nile .nile-wrap:not(.training-active) #touchUI #btnDash {
+    right:calc(var(--arena-right) + 56px + var(--arena-gap)); bottom:var(--arena-bottom);
+  }
+  #nile .nile-wrap:not(.training-active) #touchUI #btnBlock {
+    right:var(--arena-right); bottom:calc(var(--arena-bottom) + 56px + var(--arena-gap));
+  }
+  #nile .nile-wrap:not(.training-active) #touchUI #btnAbility {
+    right:calc(var(--arena-right) + 56px + var(--arena-gap));
+    bottom:calc(var(--arena-bottom) + 56px + var(--arena-gap));
+  }
+  #nile .nile-wrap:not(.training-active) #touchUI #btnJump {
+    right:calc(var(--arena-right) + 56px + 2*var(--arena-gap) + var(--arena-button)); bottom:var(--arena-bottom);
+  }
+  #nile .nile-wrap:not(.training-active) #touchUI #stick {
+    left:max(13px, env(safe-area-inset-left)); bottom:var(--arena-bottom); width:82px; height:82px;
+    border:1px solid #ddc496; background:#2f352948;
+  }
+  #nile .nile-wrap:not(.training-active) #touchUI #stickKnob { width:34px; height:34px; left:23px; top:23px; }
+}
+
+#nile .yard-time {
+  color:#f1d299; font-size:11px; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+#nile .yard-readout { flex-wrap:wrap; column-gap:8px; row-gap:2px; padding-block:5px; }
+#nile .yard-readout output:empty { display:none; }
+#nile .yard-readout output { font-size:11px; }
+#nile .nile-aim {
+  position:absolute; z-index:11; width:19px; height:19px; box-sizing:border-box;
+  transform:translate(-50%,-50%); border:1px solid #fff2ce; border-radius:50%;
+  box-shadow:0 0 0 1px #192721, inset 0 0 0 1px #192721;
+  pointer-events:none;
+}
+#nile .nile-aim::after {
+  content:""; position:absolute; inset:7px; border-radius:50%;
+  background:#fff8d4; box-shadow:0 0 0 1px #192721;
+}
+#nile .nile-aim[data-lock="1"] { border-color:#fff6d8; box-shadow:0 0 0 2px rgba(0,0,0,.7), 0 0 10px rgba(255,215,94,.55); }
+.nile-aim[data-lock="1"]::before { background:#fff6d8; }
+.nile-aim[data-shot="drawn"] { width:15px; height:15px; }
+#nile .nile-aim[data-shot="drawn"]::after { inset:5px; }
+#nile .nile-aim[data-shot="release"] { opacity:.68; }
+#nile .bow-aiming #game canvas { cursor:none; touch-action:none; }
+#nile .bow-aiming #stickZone { height:22% !important; width:32% !important; }
+#nile .yard-aim-help { margin:4px 0 10px; color:#e5d2b0; font-size:12px; }
+
+/* ---- Training tablet: the technique screen as an in-world object, not a web dialog ---- */
+#nile .yard-setup {
+  width:min(392px,calc(100% - 20px)); max-height:calc(100% - 16px); overflow:auto;
+  box-sizing:border-box; padding:15px 14px 12px; color:#f0dfba;
+  background:
+    radial-gradient(130% 70% at 50% -10%, #2c332af5, #191d18fc 58%, #131712fc),
+    repeating-linear-gradient(0deg, #0000000f 0 1px, transparent 1px 3px);
+  border:1px solid #a98c56; border-radius:3px;
+  box-shadow:0 18px 60px #0c0f0cde, inset 0 0 0 1px #00000066, inset 0 0 36px #00000066;
+  font:14px/1.35 system-ui,sans-serif;
+}
+#nile .yard-setup::before {
+  content:''; position:absolute; inset:4px; border:1px solid #b7955c33; border-radius:1px; pointer-events:none;
+}
+#nile .yard-setup header {
+  margin:0 0 10px; padding:0 0 9px; border-bottom:1px solid #4a4433; position:relative;
+}
+#nile .yard-setup header::after { content:''; position:absolute; left:0; right:0; bottom:-4px; height:1px; background:#b7955c59; }
+#nile .yard-setup h2 {
+  font:400 19px/1 Georgia,serif; letter-spacing:.14em; text-transform:uppercase; color:#f4e4bd; margin:0;
+}
+#nile .yard-setup .yard-total {
+  font:700 10px/1 system-ui,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#e2bd7f;
+}
+#nile .yard-setup :is(button,select) {
+  min-height:40px; color:#f2e2bd; background:#222a22;
+  border:1px solid #6d6244; border-radius:2px; padding:6px 10px;
+  font:600 12px system-ui,sans-serif; letter-spacing:.05em; cursor:pointer;
+}
+#nile .yard-switch button[aria-pressed="true"], #nile .yard-setup [data-yard="resume"] {
+  background:linear-gradient(180deg,#f0d49b,#d2a969); color:#241d13; border-color:#f2dba8;
+}
+#nile .yard-list { display:grid; gap:6px; margin:9px 0 3px; }
+#nile .yard-move {
+  display:block; width:100%; text-align:left; padding:8px 10px 9px; min-height:0;
+  background:linear-gradient(180deg,#232b23,#1a1f1a);
+  border:1px solid #474334; border-left:3px solid #3b382b; border-radius:2px; color:#e8d7b2;
+}
+#nile .yard-move[aria-pressed="true"] {
+  border-left-color:#e2bd7f; background:linear-gradient(180deg,#2c3429,#20261f);
+  box-shadow:inset 0 0 0 1px #b7955c3d;
+}
+#nile .yard-move-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+#nile .yard-move-name { font:400 15px/1.15 Georgia,serif; color:#f2e3bd; }
+#nile .yard-move-count {
+  font:700 10px/1 system-ui,sans-serif; letter-spacing:.11em; text-transform:uppercase; color:#a89a7c; white-space:nowrap;
+}
+#nile .yard-move.is-mastered { border-left-color:#c9a86a; }
+#nile .yard-move.is-mastered .yard-move-count { color:#efd096; }
+#nile .yard-pips { display:flex; gap:3px; margin-top:7px; }
+#nile .yard-pips i { flex:1 1 0; height:5px; background:#3a3a2c; border-radius:1px; }
+#nile .yard-pips i.on { background:linear-gradient(180deg,#efcf92,#b98f4f); box-shadow:0 0 4px #d8b47855; }
+#nile .yard-pick label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+#nile .yard-equip { margin-top:8px; padding-top:8px; border-top:1px solid #3f3b2d; }
+#nile .yard-equip small { font:600 11px/1.3 system-ui,sans-serif; letter-spacing:.05em; color:#d9c69f; }
+#nile .yard-setup footer { margin-top:10px; padding-top:10px; border-top:1px solid #4a4433; }
+#nile .yard-setup .yard-leave { border-color:transparent; background:transparent; color:#cbb894; }
+/* the tablet rows are buttons, so beat the generic gold "pressed" rule: a chosen
+   row is lit stone, not a filled gold button */
+#nile .yard-setup .yard-move[aria-pressed="true"] {
+  background:linear-gradient(180deg,#2e372b,#232a23); color:#f4e5c0;
+  border:1px solid #6f6448; border-left:3px solid #e2bd7f;
+}
+#nile .yard-setup .yard-move[aria-pressed="true"] .yard-move-name { color:#fdf0cd; }
+#nile .yard-setup .yard-move.is-mastered[aria-pressed="true"] { border-left-color:#f0cf8f; }
+#nile .yard-setup .yard-move.is-mastered .yard-move-count { color:#f0cf8f; }
+#nile .yard-move-note {
+  margin:9px 2px 0; color:#c8b491; font:400 12.5px/1.4 Georgia,serif; font-style:italic;
+  border-left:2px solid #4e4a38; padding-left:9px;
+}
+
+/* Off-screen threat marks: a blow winding up outside the frame still has to be
+   readable, or the damage it lands looks like it came from nowhere. */
+#nile .threatLayer { position:absolute; inset:0; pointer-events:none; z-index:7; }
+#nile .threatMark {
+  position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%;
+  border:2px solid #ff3b21; box-shadow:0 0 14px #ff3b2199; opacity:0; will-change:opacity,left,top;
+}
+
+@media (max-width: 560px), (max-height: 500px) {
+  #nile #titlePanel #buildStamp { position: static !important; text-align: right; margin-top: 6px; bottom: auto; }
+}
