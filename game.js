@@ -28372,7 +28372,7 @@ if (typeof window !== "undefined") {
 var THREE = Object.assign({}, three_module_exports);
 window.THREE = THREE;
 var NILE_CSS = "  .nile-wrap{margin:0;padding:0;height:100%;overflow:hidden;background:#1a120a;font-family:Georgia,'Times New Roman',serif;-webkit-user-select:none;user-select:none;touch-action:none}\n  #game{position:absolute;inset:0}\n  canvas{display:block}\n  #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(26,16,6,.55) 100%);z-index:3}\n  .hud{position:absolute;z-index:5;color:#f3e5c3;text-shadow:0 1px 3px rgba(0,0,0,.8)}\n  #topbar{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:8px 10px;pointer-events:none}\n  #hpwrap{width:min(300px,38vw)}\n  #hpbar{height:14px;border:2px solid #c9a227;background:rgba(0,0,0,.45);border-radius:7px;overflow:hidden}\n  #hpfill{height:100%;width:100%;background:linear-gradient(90deg,#8f1d1d,#c0392b);transition:width .12s}\n  #shieldfill{height:4px;background:#3f6fb5;width:0%}\n  #hptext{font-size:12px;margin-top:2px;letter-spacing:.5px}\n  #wavebox{text-align:center;font-size:15px}\n  #wavebox b{color:#ffd75e;font-size:19px}\n  #wbar{width:132px;height:9px;margin:3px auto 1px;border:2px solid #f3e2b0;border-radius:6px;background:rgba(30,16,8,.7);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.6)}\n  #wbfill{height:100%;width:0%;background:linear-gradient(#ffe27a,#e0a526);transition:width .25s ease-out}\n  #coinbox{text-align:right;font-size:16px;color:#ffd75e;background:rgba(30,18,6,.62);border:2px solid #e8c25a;border-radius:999px;padding:2px 12px;font-weight:700;text-shadow:0 1px 0 #000}\n  #scorebox{font-size:12px;color:#e8d9ae;text-align:right}\n  #combo{top:34%;right:4%;text-align:center;opacity:0;transition:opacity .15s}\n  #combo b{display:block;font-size:40px;color:#ffd75e}\n  #combo span{font-size:13px;letter-spacing:2px}\n  #rite{top:64px;left:10px;font-size:12px;color:#bcd3ff;max-width:40vw}\n  #bosshp{top:52px;left:50%;transform:translateX(-50%);width:min(480px,70vw);text-align:center;display:none}\n  #bosshp .bar{height:10px;border:2px solid #7a1f1f;background:rgba(0,0,0,.5);border-radius:5px;overflow:hidden}\n  #bossfill{height:100%;background:#a5121f;width:100%}\n  #bosshp span{display:inline-block;font-size:12px;letter-spacing:2px;color:#ffd0b8;background:rgba(12,7,3,.82);padding:1px 9px;border-radius:6px;border:1px solid rgba(201,162,39,.35)}\n  .btn{pointer-events:auto;cursor:pointer;background:linear-gradient(180deg,#2c4a7c,#1d3358);color:#f3e5c3;border:2px solid #c9a227;border-radius:10px;padding:10px 18px;font-family:inherit;font-size:16px;letter-spacing:1px}\n  .btn:active{transform:scale(.96)}\n  .btn.gold{background:linear-gradient(180deg,#8a6a1c,#6b5010)}\n  .btn:disabled{opacity:.45;cursor:default}\n  .panel{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(14,9,4,.72)}\n  .card{background:linear-gradient(180deg,#e9d9ae,#d9c48d);color:#2a1c0d;border:3px solid #8a6a1c;border-radius:14px;padding:22px 26px;max-width:min(680px,94vw);max-height:92vh;overflow-y:auto;text-align:center;box-shadow:0 12px 50px rgba(0,0,0,.7)}\n  .card h1{margin:2px 0 4px;font-size:34px;letter-spacing:3px;color:#4a2f0d}\n  .card h2{margin:2px 0 8px;font-size:22px;letter-spacing:2px;color:#4a2f0d}\n  .card p{margin:6px 0;font-size:14px;line-height:1.45}\n  .card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}\n  .hidden{display:none !important}\n  #templeGrid{text-align:left;font-size:13px}\n  #templeGrid h3{margin:12px 0 4px;color:#1d3358;border-bottom:1px solid #8a6a1c;font-size:15px;letter-spacing:1px}\n  .upg{display:flex;justify-content:space-between;align-items:center;padding:4px 0;gap:8px}\n  .upg .nm{flex:1}\n  .upg .nm small{display:block;color:#5a4520}\n  .upg button{background:#1d3358;color:#f3e5c3;border:2px solid #c9a227;border-radius:7px;padding:5px 10px;font-family:inherit;cursor:pointer;white-space:nowrap}\n  .upg button:disabled{opacity:.4}\n  .upg button.eq{background:#6b5010}\n  #muteBtn{position:absolute;top:64px;right:10px;z-index:6;width:40px;height:40px;border-radius:50%;background:rgba(20,14,6,.6);border:2px solid #c9a227;color:#ffd75e;font-size:18px;cursor:pointer}\n  #fps{position:absolute;bottom:4px;left:6px;z-index:6;color:#0f0;font-size:12px;font-family:monospace;display:none}\n  #touchUI{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}\n  .nile-aim{position:absolute;z-index:6;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #ffd75e;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.65),inset 0 0 0 2px rgba(0,0,0,.65);pointer-events:none}\n  .nile-aim:before{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:#ffd75e;border-radius:50%;box-shadow:0 0 3px #000}\n  .nile-aim:after{content:'';position:absolute;inset:-8px;border:1px solid rgba(255,215,94,.4);border-radius:50%}\n  #stick{position:absolute;left:26px;bottom:30px;width:120px;height:120px;border-radius:50%;background:rgba(240,220,170,.10);border:2px solid rgba(240,220,170,.35);pointer-events:none}\n  #stickKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(240,220,170,.35)}\n  .tbtn{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(20,14,6,.55);border:2px solid #c9a227;color:#f3e5c3;font-family:inherit;font-size:12px;letter-spacing:1px;pointer-events:auto}\n  .tbtn:active{background:rgba(201,162,39,.5)}\n  #btnSlash{right:26px;bottom:96px;width:76px;height:76px;font-size:14px}\n  #btnBow{right:26px;bottom:96px;width:76px;height:76px;font-size:13px;display:none;border-color:#ffd75e;background:rgba(92,60,20,.78)}\n  #btnSwap{right:114px;bottom:184px;width:64px;height:64px;display:none;align-items:center;justify-content:center;gap:3px}\n  #btnSwap svg{width:30px;height:30px;display:none;color:#f3e5c3;transition:color .12s}\n  #btnSwap svg.on{display:block;color:#ffe9a3}\n  #btnSwap svg.ico-sword path,#btnSwap svg.ico-sword rect,#btnSwap svg.ico-sword circle{fill:currentColor;stroke:none}\n  #btnSwap svg.ico-bow path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}\n  \n  .nile-wrap.bow-mode #btnBow{display:block}\n  .nile-wrap.bow-mode #btnSlash{display:none}\n  #btnDash{right:114px;bottom:30px}\n  #btnJump{left:156px;bottom:30px}\n  #btnBlock{right:26px;bottom:196px}\n  #btnAbility{right:114px;bottom:130px;border-color:#3f6fb5;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}\n  #abilName{font-size:10px;letter-spacing:.5px;color:#e8dcc0}\n  #abilSecs{font-size:13px;font-weight:bold;color:#ffe9a3}\n  \n  #btnTechnique{right:26px;bottom:30px;font-size:11px;letter-spacing:0}\n  #cdAbility{position:absolute;left:0;bottom:0;width:100%;height:0;border-radius:50%;background:rgba(10,6,2,.62);display:none;pointer-events:none}\n  .dmg{position:absolute;z-index:4;font-weight:900;color:#fff1b8;-webkit-text-stroke:3px #2a1604;paint-order:stroke fill;text-shadow:0 2px 0 #2a1604;pointer-events:none;font-size:21px;transform:translate(-50%,-50%)}\n  .dmg.crit{color:#ffd23f;font-size:34px}\n  #lowHp{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;opacity:0;transition:opacity .3s;z-index:4;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(190,20,20,.55) 100%)}\n  #lowHp.on{opacity:1;animation:lowPulse 1s ease-in-out infinite}\n  @keyframes revFlash{0%{opacity:.95}100%{opacity:0}}\n@keyframes lowPulse{0%,100%{opacity:.45}50%{opacity:1}}\n  @keyframes boonIn{0%{transform:translateY(40px) scale(.7);opacity:0}70%{transform:translateY(-6px) scale(1.05);opacity:1}100%{transform:none;opacity:1}}\n  @keyframes boonGlow{0%,100%{box-shadow:0 3px 0 #8a6420,0 0 8px rgba(255,200,80,.35)}50%{box-shadow:0 3px 0 #8a6420,0 0 20px rgba(255,210,90,.85)}}\n  .dmg.hurt{color:#ff5a4e;font-size:23px}\n  .dmg.gold{white-space:nowrap;color:#ffd23f;font-size:21px;letter-spacing:1px;-webkit-text-stroke:3px #4a2e00}\n  #titlePanel{align-items:flex-end;padding-bottom:8px;background:linear-gradient(to top,rgba(10,5,0,.55),rgba(0,0,0,0) 60%)}\n  #titlePanel .card{max-height:none !important;padding:10px 16px}\n  #titlePanel .card h1{font-size:30px;margin:0 0 6px}\n  #titlePanel .card{background:radial-gradient(ellipse at 50% 0%,#5a3a14,#1e1308 70%);color:#f3e3b8;border:3px solid #e8c25a;box-shadow:0 0 0 3px #2a1604,0 14px 50px rgba(0,0,0,.8),inset 0 0 40px rgba(232,194,90,.12)}\n  #titlePanel .card h1{color:#ffd75e;font-weight:900;-webkit-text-stroke:2px #2a1604;paint-order:stroke fill;text-shadow:0 4px 0 #2a1604,0 0 24px rgba(255,200,80,.45);letter-spacing:4px}\n  #titlePanel .card p{color:#e8d6a6}\n  #titlePanel .card p:nth-of-type(2){font-size:11.5px;opacity:.7}\n  #titlePanel .card b{color:#ffd75e}\n  #titlePanel #startBtn{font-size:20px;padding:14px 30px;animation:boonGlow 1.8s ease-in-out infinite}\n  #titlePanel .pick{font-size:11px;padding:5px 9px;letter-spacing:.5px}\n  #titleMore{max-height:40vh;overflow-y:auto;margin-top:4px}\n  #titleMore p{text-align:left}\n  #banner{position:absolute;top:22%;left:0;right:0;text-align:center;z-index:5;color:#ffd75e;font-size:30px;letter-spacing:4px;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .3s;pointer-events:none}\n  #toast{position:absolute;bottom:18%;left:50%;transform:translateX(-50%);max-width:min(92vw,560px);text-align:center;z-index:5;color:#f8eed6;font-size:16px;line-height:1.3;text-shadow:0 1px 3px #000;background:rgba(18,11,4,.8);border:1px solid rgba(232,194,90,.4);border-radius:10px;padding:7px 14px;box-sizing:border-box;opacity:0;transition:opacity .3s;pointer-events:none}\n  @media (max-width: 500px){ #bosshp{top:108px} #rite{max-width:34vw} }\n  @media (pointer:coarse){ #touchUI{display:block} }\n\n  .nile-wrap{overscroll-behavior:contain}\n  #game,#touchUI,#stick,#stickZone,.tbtn,canvas{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n  #stickZone{position:absolute;left:0;bottom:0;width:56%;height:74%;pointer-events:auto;touch-action:none}\n  .panel{overflow:hidden}\n  .card{max-height:calc(100% - 14px) !important;box-sizing:border-box}\n  #templePanel .card{display:flex;flex-direction:column;padding:12px 14px;width:min(680px,calc(100% - 14px))}\n  #templePanel .card h2{margin:0 0 4px;font-size:19px}\n  #templePanel .card p{margin:2px 0}\n  #templeGrid{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}\n  #templePanel .row{flex:0 0 auto;margin-top:8px}\n  #stick{width:112px;height:112px}\n  #stickKnob{width:46px;height:46px;left:33px;top:33px}\n  @media (max-width: 520px){\n    #topbar{padding:6px 8px;gap:4px}\n    #hpwrap{width:34%}\n    #hptext{font-size:11px;white-space:nowrap}\n    #wavebox{font-size:12px;white-space:nowrap}\n    #wavebox b{font-size:16px}\n    #foesLeft{font-size:11px !important}\n    #coinbox{font-size:13px;white-space:nowrap}\n    #scorebox{font-size:11px;white-space:nowrap}\n    #rite{top:52px;left:8px;font-size:11px;max-width:74%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n    #muteBtn{top:50px;right:8px;width:34px;height:34px;font-size:15px}\n    #bosshp{top:92px}\n    #banner{top:20%;font-size:22px;letter-spacing:2px}\n    #toast{bottom:auto;top:30%;font-size:13px;padding:6px 12px}\n    #combo{top:26%;right:3%} #combo b{font-size:30px}\n    #stick{width:100px;height:100px}\n    #stickKnob{width:42px;height:42px;left:29px;top:29px}\n    .tbtn{width:58px;height:58px;font-size:10px;letter-spacing:0}\n    #btnSlash{right:16px;bottom:22px;width:72px;height:72px;font-size:12px}\n    #btnBow{right:16px;bottom:22px;width:72px;height:72px;font-size:11px}\n    #btnSwap{right:78px;bottom:120px;width:56px;height:56px;gap:2px}\n    #btnSwap svg{width:28px;height:28px}\n    #btnDash{right:102px;bottom:14px}\n    #btnJump{left:134px;bottom:14px;width:58px;height:58px;font-size:10px}\n    #btnBlock{right:16px;bottom:106px}\n    #btnAbility{right:90px;bottom:92px}\n    #btnTechnique{right:16px;bottom:170px;width:58px;height:58px;font-size:10px}\n    .dmg{font-size:14px} .dmg.crit{font-size:21px}\n    #titlePanel{padding-bottom:4px}\n    #titlePanel .card{padding:8px 10px;border-width:2px}\n    #titlePanel .card h1{font-size:19px !important;letter-spacing:2px !important;margin:0 0 2px}\n    #titlePanel .card .tagline{font-size:11px;margin:0 0 4px;line-height:1.3}\n    #titlePanel .row{gap:6px;margin-top:5px;margin-bottom:0 !important}\n    #titlePanel .btn{padding:7px 11px;font-size:12px}\n    #titlePanel #startBtn{font-size:16px;padding:10px 20px;letter-spacing:1px}\n    #titlePanel #chestBtn{font-size:11.5px;padding:6px 10px}\n    #titlePanel #moreBtn{font-size:10px;padding:3px 10px}\n    #titleMore{max-height:34vh}\n  }\n\n  .nile-wrap.short #topbar{padding:4px 8px}\n  .nile-wrap.short #hpbar{height:10px}\n  .nile-wrap.short #hptext,.nile-wrap.short #scorebox,.nile-wrap.short #foesLeft{font-size:10px !important}\n  .nile-wrap.short #wavebox{font-size:11px} .nile-wrap.short #wavebox b{font-size:14px}\n  .nile-wrap.short #coinbox{font-size:12px}\n  .nile-wrap.short #rite{display:none}\n  .nile-wrap.short #muteBtn{top:40px;left:8px;right:auto;width:30px;height:30px;font-size:13px}\n  .nile-wrap.short #combo{top:22%} .nile-wrap.short #combo b{font-size:24px}\n  .nile-wrap.short #banner{top:18%;font-size:20px} .nile-wrap.short #toast{top:32%;bottom:auto;font-size:12px}\n  .nile-wrap.short #stick{width:84px;height:84px} .nile-wrap.short #stickKnob{width:36px;height:36px;left:24px;top:24px}\n  .nile-wrap.short .tbtn{width:50px;height:50px;font-size:9px}\n  .nile-wrap.short #btnSlash{right:14px;bottom:14px;width:62px;height:62px;font-size:11px}\n  .nile-wrap.short #btnBow{right:14px;bottom:14px;width:62px;height:62px;font-size:10px}\n  .nile-wrap.short #btnDash{right:86px;bottom:10px}\n  .nile-wrap.short #btnJump{left:116px;bottom:10px;width:50px;height:50px;font-size:9px}\n  .nile-wrap.short #btnBlock{right:14px;bottom:82px}\n  .nile-wrap.short #btnAbility{right:76px;bottom:66px}\n  .nile-wrap.short #btnTechnique{right:14px;bottom:150px;width:50px;height:50px;font-size:9px}\n  .nile-wrap.short .card{padding:10px 14px} .nile-wrap.short .card h1{font-size:22px !important;margin:0} .nile-wrap.short .card p{font-size:12px;margin:3px 0}\n  .nile-wrap.short .btn{padding:6px 12px;font-size:13px} .nile-wrap.short .card .row{margin-top:6px}\n  .nile-wrap.short #titleStats,.nile-wrap.short #riteInfo{display:none}\n  .card h1{font-size:clamp(20px,6.4vw,34px) !important;line-height:1.2 !important;letter-spacing:2px !important;overflow-wrap:anywhere}  .nile-wrap:has(#loadPanel:not(.hidden)) #touchUI,.nile-wrap:has(#loadPanel:not(.hidden)) .hud,.nile-wrap:has(#loadPanel:not(.hidden)) #muteBtn{visibility:hidden !important}.nile-wrap:has(#boonPanel:not(.hidden)) #touchUI,.nile-wrap:has(#boonPanel:not(.hidden)) #muteBtn{visibility:hidden !important}.nile-wrap:has(#titlePanel:not(.hidden)) #topbar,.nile-wrap:has(#titlePanel:not(.hidden)) #rite,.nile-wrap:has(#titlePanel:not(.hidden)) #combo,.nile-wrap:has(#titlePanel:not(.hidden)) #bosshp,.nile-wrap:has(#titlePanel:not(.hidden)) #muteBtn,.nile-wrap:has(#titlePanel:not(.hidden)) #touchUI{visibility:hidden !important}.nile-wrap:has(#overPanel:not(.hidden)) #topbar,.nile-wrap:has(#overPanel:not(.hidden)) #rite,.nile-wrap:has(#overPanel:not(.hidden)) #combo,.nile-wrap:has(#overPanel:not(.hidden)) #bosshp,.nile-wrap:has(#overPanel:not(.hidden)) #muteBtn,.nile-wrap:has(#overPanel:not(.hidden)) #touchUI{visibility:hidden !important}";
-var NILE_HTML = '\n<div id="game"></div>\n<div id="vig"></div>\n\n<div id="topbar" class="hud">\n  <div id="hpwrap">\n    <div id="hpbar"><div id="hpfill"></div></div>\n    <div id="shieldfill"></div>\n    <div id="hptext">HP 100 / 100</div>\n  </div>\n  <div id="wavebox">WAVE <b id="waveNum">\u2013</b> <span id="diffTag" style="font-size:11px;letter-spacing:.5px;opacity:.85"></span><div id="wbar"><div id="wbfill"></div></div><div id="foesLeft" style="font-size:12px"></div></div>\n  <div>\n    <div id="coinbox"><span style="color:#ffd75e;font-weight:bold;letter-spacing:1px">ANKH</span> <span id="coinNum">0</span></div>\n    <div id="scorebox">Score <span id="scoreNum">0</span></div>\n  </div>\n</div>\n<div id="bosshp" class="hud"><span>THE JACKAL LORD</span><div class="bar"><div id="bossfill"></div></div></div>\n<div id="combo" class="hud"><b id="comboNum">0</b><span>HITS</span></div>\n<button id="muteBtn" title="Mute">\u266A</button>\n<div id="banner"></div>\n<div id="toast"></div>\n<div id="fps"></div>\n\n<div id="revFlash" style="position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;background:radial-gradient(circle,rgba(255,225,130,.75),rgba(255,200,80,.25) 60%,transparent 85%)"></div><div id="lowHp"></div>\n<div id="touchUI">\n  <div id="stickZone"></div>\n  <div id="stick"><div id="stickKnob"></div></div>\n  <button class="tbtn" id="btnSlash">SLASH</button>\n  <button class="tbtn" id="btnDash">DASH</button>\n  <button class="tbtn" id="btnJump" aria-label="Jump">JUMP</button>\n  <button class="tbtn" id="btnBlock">BLOCK</button>\n  <button class="tbtn" id="btnBow">BOW</button>\n  <button class="tbtn" id="btnSwap" aria-label="Swap weapon"></button>\n  <button class="tbtn" id="btnAbility"><span id="abilName">VANISH</span><span id="abilSecs">5s</span><div id="cdAbility"></div></button>\n</div>\n\n<div id="loadPanel" class="panel">\n  <div class="card">\n    <h1>SONS OF THE NILE</h1>\n    <p id="loadStatus">Preparing the arena...</p>\n    <div class="row">\n      <button class="btn gold hidden" id="loadRetryBtn">RETRY</button>\n    </div>\n  </div>\n</div>\n\n<div id="titlePanel" class="panel hidden">\n  <div class="card">\n    <h1>SONS OF THE NILE</h1>\n    <p class="tagline">Hold the river temple. The raiders come at dusk.</p>\n    <div class="row" id="runPick" style="display:none;gap:6px;margin-top:2px"><button class="btn pick" data-mode="campaign">THE LADDER</button><button class="btn pick" data-mode="longnight">THE LONG NIGHT</button></div>\n    <div class="row" id="trialPick" style="display:none;gap:6px;margin-top:2px"><button class="btn pick" data-trial="ironhide">IRONHIDE</button><button class="btn pick" data-trial="fury">FURY</button><button class="btn pick" data-trial="swarm">SWARM</button></div>\n    <p id="pickLine" style="font-size:10.5px;line-height:1.35;opacity:.9;margin:2px 0 4px"></p>\n    <div class="row" id="genderRow" style="gap:8px;margin-top:2px"><span style="font-size:11px;letter-spacing:1px;opacity:.85;align-self:center">PLAY AS</span><button class="btn pick gsel" data-gender="male">MALE</button><button class="btn pick gsel" data-gender="female">FEMALE</button></div><div class="row" style="margin-top:2px"><button class="btn gold" id="startBtn">ENTER THE ARENA</button></div>\n    <div class="row"><button class="btn" id="assistBtn" style="font-size:12px;padding:7px 12px">ASSIST: OFF</button><button class="btn" id="templeBtn0">TEMPLE</button><button class="btn" id="fpsBtn" style="font-size:11px;padding:4px 10px;display:none">FPS: OFF</button></div>\n    <div class="row" style="margin-bottom:2px"><button class="btn gold" id="chestBtn" style="font-size:13px;padding:7px 14px;background:linear-gradient(#7a3fb0,#3b1a63);border-color:#e8c25a;color:#ffe9a8"></button></div>\n    <button class="btn" id="moreBtn" style="font-size:11px;padding:4px 12px;opacity:.65;margin-top:4px">MORE</button>\n    <div id="titleMore" class="hidden">\n      <p id=\"combatKeys\"></p>\n      <p id="titleStats"></p>\n      <p id="riteInfo"></p>\n    </div>\n    <div id="buildStamp" style="position:fixed; right:10px; bottom:8px; font-size:11px; letter-spacing:0.04em; opacity:0.55;">Ink and Papyrus \u00b7 v261-0a1e456-0814</div>\n  </div>\n</div>\n\n<div id="templePanel" class="panel hidden">\n  <div class="card">\n    <h2>TEMPLE OF THE RIVER</h2>\n    <div id="templeGrid"></div>\n    <div class="row"><button class="btn gold" id="templeClose">RETURN</button></div>\n  </div>\n</div>\n\n<div id="overPanel" class="panel hidden">\n  <div class="card">\n    <h2 id="overTitle">THE RIVER CLAIMS YOU</h2>\n    <p id="overStats"></p>\n    <div class="row">\n      <button class="btn gold" id="reviveBtn">RISE AGAIN</button>\n      <button class="btn" id="againBtn">NEW RUN</button>\n      <button class="btn" id="overTempleBtn">TEMPLE</button>\n    </div>\n  </div>\n</div>\n\n\n';
+var NILE_HTML = '\n<div id="game"></div>\n<div id="vig"></div>\n\n<div id="topbar" class="hud">\n  <div id="hpwrap">\n    <div id="hpbar"><div id="hpfill"></div></div>\n    <div id="shieldfill"></div>\n    <div id="hptext">HP 100 / 100</div>\n  </div>\n  <div id="wavebox">WAVE <b id="waveNum">\u2013</b> <span id="diffTag" style="font-size:11px;letter-spacing:.5px;opacity:.85"></span><div id="wbar"><div id="wbfill"></div></div><div id="foesLeft" style="font-size:12px"></div></div>\n  <div>\n    <div id="coinbox"><span style="color:#ffd75e;font-weight:bold;letter-spacing:1px">ANKH</span> <span id="coinNum">0</span></div>\n    <div id="scorebox">Score <span id="scoreNum">0</span></div>\n  </div>\n</div>\n<div id="bosshp" class="hud"><span>THE JACKAL LORD</span><div class="bar"><div id="bossfill"></div></div></div>\n<div id="combo" class="hud"><b id="comboNum">0</b><span>HITS</span></div>\n<button id="muteBtn" title="Mute">\u266A</button>\n<div id="banner"></div>\n<div id="toast"></div>\n<div id="fps"></div>\n\n<div id="revFlash" style="position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;background:radial-gradient(circle,rgba(255,225,130,.75),rgba(255,200,80,.25) 60%,transparent 85%)"></div><div id="lowHp"></div>\n<div id="touchUI">\n  <div id="stickZone"></div>\n  <div id="stick"><div id="stickKnob"></div></div>\n  <button class="tbtn" id="btnSlash">SLASH</button>\n  <button class="tbtn" id="btnDash">DASH</button>\n  <button class="tbtn" id="btnJump" aria-label="Jump">JUMP</button>\n  <button class="tbtn" id="btnBlock">BLOCK</button>\n  <button class="tbtn" id="btnBow">BOW</button>\n  <button class="tbtn" id="btnSwap" aria-label="Swap weapon"></button>\n  <button class="tbtn" id="btnAbility"><span id="abilName">VANISH</span><span id="abilSecs">5s</span><div id="cdAbility"></div></button>\n</div>\n\n<div id="loadPanel" class="panel">\n  <div class="card">\n    <h1>SONS OF THE NILE</h1>\n    <p id="loadStatus">Preparing the arena...</p>\n    <div class="row">\n      <button class="btn gold hidden" id="loadRetryBtn">RETRY</button>\n    </div>\n  </div>\n</div>\n\n<div id="titlePanel" class="panel hidden">\n  <div class="card">\n    <h1>SONS OF THE NILE</h1>\n    <p class="tagline">Hold the river temple. The raiders come at dusk.</p>\n    <div class="row" id="runPick" style="display:none;gap:6px;margin-top:2px"><button class="btn pick" data-mode="campaign">THE LADDER</button><button class="btn pick" data-mode="longnight">THE LONG NIGHT</button></div>\n    <div class="row" id="trialPick" style="display:none;gap:6px;margin-top:2px"><button class="btn pick" data-trial="ironhide">IRONHIDE</button><button class="btn pick" data-trial="fury">FURY</button><button class="btn pick" data-trial="swarm">SWARM</button></div>\n    <p id="pickLine" style="font-size:10.5px;line-height:1.35;opacity:.9;margin:2px 0 4px"></p>\n    <div class="row" id="genderRow" style="gap:8px;margin-top:2px"><span style="font-size:11px;letter-spacing:1px;opacity:.85;align-self:center">PLAY AS</span><button class="btn pick gsel" data-gender="male">MALE</button><button class="btn pick gsel" data-gender="female">FEMALE</button></div><div class="row" style="margin-top:2px"><button class="btn gold" id="startBtn">ENTER THE ARENA</button></div>\n    <div class="row"><button class="btn" id="assistBtn" style="font-size:12px;padding:7px 12px">ASSIST: OFF</button><button class="btn" id="templeBtn0">TEMPLE</button><button class="btn" id="fpsBtn" style="font-size:11px;padding:4px 10px;display:none">FPS: OFF</button></div>\n    <div class="row" style="margin-bottom:2px"><button class="btn gold" id="chestBtn" style="font-size:13px;padding:7px 14px;background:linear-gradient(#7a3fb0,#3b1a63);border-color:#e8c25a;color:#ffe9a8"></button></div>\n    <button class="btn" id="moreBtn" style="font-size:11px;padding:4px 12px;opacity:.65;margin-top:4px">MORE</button>\n    <div id="titleMore" class="hidden">\n      <p id=\"combatKeys\"></p>\n      <p id="titleStats"></p>\n      <p id="riteInfo"></p>\n    </div>\n    <div id="buildStamp" style="position:fixed; right:10px; bottom:8px; font-size:11px; letter-spacing:0.04em; opacity:0.55;">Ink and Papyrus \u00b7 v265-guardian</div>\n  </div>\n</div>\n\n<div id="templePanel" class="panel hidden">\n  <div class="card">\n    <h2>TEMPLE OF THE RIVER</h2>\n    <div id="templeGrid"></div>\n    <div class="row"><button class="btn gold" id="templeClose">RETURN</button></div>\n  </div>\n</div>\n\n<div id="overPanel" class="panel hidden">\n  <div class="card">\n    <h2 id="overTitle">THE RIVER CLAIMS YOU</h2>\n    <p id="overStats"></p>\n    <div class="row">\n      <button class="btn gold" id="reviveBtn">RISE AGAIN</button>\n      <button class="btn" id="againBtn">NEW RUN</button>\n      <button class="btn" id="overTempleBtn">TEMPLE</button>\n    </div>\n  </div>\n</div>\n\n\n';
 function initGame(root) {
   root.innerHTML = "";
   const styleEl = document.createElement("style");
@@ -34053,7 +34053,7 @@ function initGame(root) {
   var MODELS_READY = false, MODELS_FAILED = null, loadWatchdog = null;
   var ASSET_Z = {}, ASSET_P = {};
   function fetchZip(which) {
-    if (!ASSET_P[which]) ASSET_P[which] = fetch("./a/" + which + ".zip?v=" + encodeURIComponent("v261-0a1e456-0814")).then(function(r) {
+    if (!ASSET_P[which]) ASSET_P[which] = fetch("./a/" + which + ".zip").then(function(r) {
       if (!r.ok) throw new Error("http " + r.status);
       return r.arrayBuffer();
     }).then(function(buf) {
@@ -34357,8 +34357,12 @@ function initGame(root) {
       }
       return loadModel(HERO_KEY).then(function() {
         installHyHero();
+        loader.load("./a/guardian-v31.glb", function(model) {
+          MODELS[HEROINE_KEY] = model;
+          if (isFemale() && player.f) installHyHero(true);
+        }, undefined, function(e){ console.error("Guardian load failed",e); });
         fetchZip("hy_rest").then(function(rest) {
-          ["hy_brute", "hy_warrior", "hy_pyramid", "hy_queen"].forEach(function(key, index) {
+          ["hy_brute", "hy_warrior", "hy_pyramid"].forEach(function(key, index) {
             setTimeout(function() { loadModel(key, rest); }, 250 + index * 150);
           });
         }).catch(function() {});
@@ -34423,6 +34427,12 @@ function initGame(root) {
     var root2 = _rig ? THREE.SkeletonUtils.clone(g.scene) : g.scene.clone(true), holder = new THREE.Group(), n = 0;
     root2.traverse(function(o) {
       if (o.isMesh) {
+        if(key === HEROINE_KEY) {
+          var original = o.material;
+          o.material = new THREE.MeshLambertMaterial({skinning:true,vertexColors:!!o.geometry.attributes.color,map:original.map||null,side:THREE.DoubleSide,emissive:0x21190f,emissiveMap:original.map||null});
+          o.frustumCulled=false;
+          return;
+        }
         var m = o.material, nm = new THREE.MeshLambertMaterial({ skinning: !!o.isSkinnedMesh, map: key === HERO_KEY && m.map ? dyeHeroLinen(m.map) : (key === HEROINE_KEY && m.map ? brightenHerSkin(m.map) : m.map || null), color: 16777215, emissive: 16777215, emissiveMap: m.map || null, emissiveIntensity: key === "hy_pyramid" ? 0.1 : (key === HERO_KEY ? .30 : 0.28) });
         if (!m.map && m.color) {
           nm.color.copy(m.color);
@@ -34460,6 +34470,7 @@ function initGame(root) {
     if (HY_SPEC[key].yaw) root2.rotation.y = HY_SPEC[key].yaw;
     holder.add(root2);
     holder.scale.setScalar(HY_SPEC[key].h / Math.max(0.01, _sz.y));
+    if(key===HEROINE_KEY){root2.position.set(0,0,0);holder.scale.setScalar(1);}
     if (_rig) {
       try {
         var mx = new THREE.AnimationMixer(root2), ac = {};
@@ -34468,13 +34479,88 @@ function initGame(root) {
         });
         holder.userData.rig = { mixer: mx, actions: ac, cur: null, dead: false, hurt: 0, atkStep: -1, holdOneShots: key === HERO_KEY };
         if (key === HEROINE_KEY) {
-          var _fb = { Idle_Stand: "Idle_Sword", Sword_Block: "Idle_Sword", Sprint: "Walk", Hit_Chest: "Idle_Sword", Death_A: "Idle_Sword", "spear-thrust": "sword-regular-a" };
-          Object.keys(_fb).forEach(function(_k2) { if (!ac[_k2] && ac[_fb[_k2]]) ac[_k2] = ac[_fb[_k2]]; });
+          holder.userData.rig.guardian = true;
+          holder.userData.rig.holdOneShots = true;
+          ac.Attack_A = ac.Attack;
         }
       } catch (_re) {
       }
     }
     return holder;
+  }
+  var _sgQ = new THREE.Quaternion(), _sgQh = new THREE.Quaternion(), _sgBody = new THREE.Quaternion();
+  var _sgUp = new THREE.Vector3(), _sgFw = new THREE.Vector3(), _sgRt = new THREE.Vector3();
+  var _sgD = new THREE.Vector3(), _sgV = new THREE.Vector3(), _sgA = new THREE.Vector3();
+  // A spear carried in one hand is held, not welded: the arm swings and the shaft stays
+  // where a carried shaft stays. Rigidly parenting it to the hand made it tip down behind
+  // her legs on every step, which is the first thing he sees when he moves. So the shaft is
+  // aimed in the body's frame each frame - up and a little forward, or across the body while
+  // she blocks - and only the grip point follows the hand.
+  var ARM = { ph: 0 };
+  // Her left arm hangs so close to the ribs that at gameplay distance it merges into the
+  // torso and reads as a missing arm, and the sash hides the rest. This holds the upper arm
+  // clear of the body with a soft elbow and gives it a real swing on the walk. It is an
+  // offset applied after the clip, so the clip's own weight transfer and shoulder motion
+  // stay exactly as authored - only the arm is carried out of the silhouette.
+  function heroineArmOffset(h, dt) {
+    var ua = h.getObjectByName("upperarm_l"), la = h.getObjectByName("lowerarm_l");
+    if (!ua) return;
+    var sp = Math.min(1.2, player.speedN || 0);
+    ARM.ph += dt * (2.4 + sp * 5.6);
+    var swing = Math.sin(ARM.ph) * (0.7 + sp * 7.0);
+    h.getWorldQuaternion(_sgBody);
+    _sgFw.set(0, 0, 1).applyQuaternion(_sgBody);
+    _sgRt.set(1, 0, 0).applyQuaternion(_sgBody);
+    var out = (window.__armOut === undefined ? 11 : window.__armOut);
+    qsRotWorld(ua, _sgFw, -out);
+    qsRotWorld(ua, _sgRt, swing);
+    if (la) qsRotWorld(la, _sgRt, swing * 0.3);
+  }
+  // Her block was the stock sword guard, which put a two-handed sword grip on a spear and
+  // dragged the shaft across her face. This is her own guard: the spear hand up at chest
+  // height, the off hand braced forward on the shaft, weight settled back. Applied over the
+  // clip, so the legs and hips keep the clip's brace and only the arms change.
+  function heroineBlockPose(h) {
+    var uaR = h.getObjectByName("upperarm_r"), laR = h.getObjectByName("lowerarm_r");
+    var uaL = h.getObjectByName("upperarm_l"), laL = h.getObjectByName("lowerarm_l");
+    h.getWorldQuaternion(_sgBody);
+    _sgFw.set(0, 0, 1).applyQuaternion(_sgBody);
+    _sgRt.set(1, 0, 0).applyQuaternion(_sgBody);
+    _sgUp.set(0, 1, 0).applyQuaternion(_sgBody);
+    if (uaR) { qsRotWorld(uaR, _sgRt, 46); qsRotWorld(uaR, _sgFw, -18); }
+    if (laR) qsRotWorld(laR, _sgRt, 52);
+    if (uaL) { qsRotWorld(uaL, _sgRt, 34); qsRotWorld(uaL, _sgFw, -26); }
+    if (laL) qsRotWorld(laL, _sgRt, 58);
+  }
+  function stabilizeSpearGrip(h, pr) {
+    var hand = h.getObjectByName("hand_r");
+    if (!hand) return;
+    hand.getWorldQuaternion(_sgQh);
+    h.getWorldQuaternion(_sgBody);
+    _sgUp.set(0, 1, 0).applyQuaternion(_sgBody);
+    _sgFw.set(0, 0, 1).applyQuaternion(_sgBody);
+    _sgRt.set(1, 0, 0).applyQuaternion(_sgBody);
+    if (player.attackStep >= 0) {
+      // A thrust has to point the shaft where the strike goes, or the attack reads as her
+      // waving a vertical pole about.
+      _sgD.copy(_sgFw).multiplyScalar(0.95).addScaledVector(_sgUp, 0.28).normalize();
+    } else if (player.blocking) {
+      // Braced across the body: butt low and forward, blade high over the shoulder, so the
+      // shaft guards her without crossing her face.
+      _sgD.copy(_sgUp).multiplyScalar(0.95).addScaledVector(_sgRt, 0.42).addScaledVector(_sgFw, 0.30).normalize();
+    } else {
+      _sgD.copy(_sgUp).multiplyScalar(0.97).addScaledVector(_sgFw, 0.22).normalize();
+    }
+    _sgQ.copy(_sgQh).invert();
+    _sgV.copy(_sgD).applyQuaternion(_sgQ).normalize();
+    var dot = _sgV.y;
+    if (dot > 0.9999) pr.quaternion.set(0, 0, 0, 1);
+    else if (dot < -0.9999) pr.quaternion.set(0, 0, 1, 0);
+    else {
+      _sgA.set(_sgV.z, 0, -_sgV.x);
+      var s2 = Math.sqrt((1 + dot) * 2);
+      pr.quaternion.set(_sgA.x / s2, _sgA.y / s2, _sgA.z / s2, s2 * 0.5);
+    }
   }
   function inPlaceHeroClip(clip) {
     var c = clip.clone();
@@ -34665,6 +34751,7 @@ function initGame(root) {
     return (SAVE.armor.helm || 0) + "," + (SAVE.armor.chest || 0) + "," + (SAVE.armor.bracers || 0);
   }
   function applyHeroGear() {
+    if (isFemale()) return;
     var f = player.f;
     if (!f || !f.hyHolder) return;
     var sig = heroGearSig();
@@ -34775,6 +34862,7 @@ function initGame(root) {
     el.setAttribute("aria-label", inHand === "bow" ? "Bow in hand, switch to the sword" : "Sword in hand, switch to the bow");
   }
   function applyHeroWeapon() {
+    if (isFemale()) return;
     var f = player.f;
     if (!f || !f.hyHolder || typeof M2M === "undefined") return;
     var H = f.hyHolder, hand = H.getObjectByName("hand_r"), kh = H.getObjectByName("Khopesh_R");
@@ -34798,8 +34886,14 @@ function initGame(root) {
         o.frustumCulled = false;
       }
     });
-    var r = isFemale() ? window.__hfw || [Math.PI / 2, 0, 0] : window.__hw || (nm === "Sickle" ? [Math.PI / 2, 0, 0] : [0, 0, 0]);
-    pr.rotation.set(r[0], r[1], r[2]);
+    // The spear seat is solved in the hand's own frame, not eyeballed: spear_A runs along
+    // its model +Y, so the quaternion below is the shortest arc that maps +Y onto "up and
+    // a little forward" in hand space. Her skeleton's hand frame differs from the hero's,
+    // which is why the old shared Euler left the shaft lying across her hips and, on the
+    // block, across her head.
+    var r = isFemale() ? window.__hfw || [-0.9498, 0, 0.1461, 0.2766] : window.__hw || (nm === "Sickle" ? [Math.PI / 2, 0, 0] : [0, 0, 0]);
+    if (r.length === 4) pr.quaternion.set(r[0], r[1], r[2], r[3]);
+    else pr.rotation.set(r[0], r[1], r[2]);
     pr.position.set(-0.05 * k, 0, 0.0145 * k);
     pr.scale.setScalar(k * (nm === "spear_A" ? 1.1 : 1.2));
     if (nm === "Sickle") pr.scale.setScalar(k * 1.9);
@@ -35116,7 +35210,61 @@ function initGame(root) {
     return { id: _uid++, kind, group, P, blob, scaleF: 1, yaw: 0, runPhase: rand(0, 6), flashT: 0, cloth: [], skinned: null, alien: "m2m", tick, hy: false, m2m: true, rig: R };
   }
   var M2M_WROT = { _d: [Math.PI / 2, 0, 0, 0, 0, 0, 1] };
+    function guardianDynamics(h, R, dt) {
+    if (!(dt > 0)) return;
+    if (!R.spring) {
+      var body = h.getObjectByName("Guardian"), hip = h.getObjectByName("mixamorigHips");
+      if (!body || !hip) return;
+      body.geometry = body.geometry.clone();
+      var attr = body.geometry.attributes.position, pts = [];
+      for (var i=0;i<attr.count;i++) {
+        var x = Math.abs(attr.getX(i)+.008), y = attr.getY(i), z = attr.getZ(i);
+        var w = Math.max(0, 1-((x-.075)/.082)**2-((y-1.294)/.085)**2-((z-.135)/.089)**2);
+        var v = Math.max(0, 1-((x-.092)/.102)**2-((y-.907)/.115)**2-((z+.108)/.093)**2);
+        if(w+v>0) pts.push([i,y,w*w,v*v]);
+      }
+      R.spring={hip:hip,attr:attr,pts:pts,y:hip.position.z,vel:0,a:0,b:0,u:0,v:0};
+    }
+    var S=R.spring, t=Math.min(.033,dt), y=S.hip.position.z;
+    var vel=(y-S.y)*.01/Math.max(.006,dt);
+    var kick=Math.max(-.23,Math.min(.23,(vel-S.vel)*.16));
+    S.vel=vel;S.y=y;
+    S.u+=kick;S.v+=kick*.85;
+    for(var k=0;k<3;k++){
+      S.u-=(400*S.a+21*S.u)*t/3; S.a+=S.u*t/3;
+      S.v-=(270*S.b+18*S.v)*t/3; S.b+=S.v*t/3;
+    }
+    for(var p of S.pts) S.attr.setY(p[0],p[1]+Math.max(-.014,Math.min(.014,S.a*p[2]+S.b*p[3])));
+    S.attr.needsUpdate=true;
+  }
+  function driveGuardian(h,R,dt) {
+    var speed=player.speedN||0, n="Idle", once=false, rate=1, a=R.actions;
+    var last=R.cur && R.cur.getClip().name;
+    if(player.dead) {n="Death";once=true;}
+    else if(player.hurtT>.15){n="Impact";once=true;}
+    else if(technique){n="SpinKick";once=true;rate=a[n].getClip().duration/Math.max(.15,technique.move.duration);}
+    else if(player.attackStep>=0){
+      n=["Slash","Slash2","Attack","Attack2"][player.attackStep%4];once=true;
+      rate=a[n].getClip().duration/Math.max(.15,player.attackDur||.4);
+    } else if(air.mode==="jump"||air.mode==="dive"||air.mode==="backflip"){
+      n=air.mode==="backflip"?"SpinKick":"Jump";once=true;
+    } else if(player.blocking){
+      n=last==="Guard" || (last==="GuardIn" && !R.cur.isRunning()) ? "Guard":"GuardIn";
+      once=n==="GuardIn";rate=once?1.65:1;
+    } else if(last==="Guard"||last==="GuardIn"||(last==="GuardOut"&&R.cur.isRunning())){
+      n="GuardOut";once=true;rate=1.65;
+    } else if(player.flipT>0){n="Strafe";rate=1.6;}
+    else if(player.dashT>0||speed>.65)n="Run";
+    else if(speed>.04)n="Walk";
+    if(!R.cur){R.cur=a[n];R.cur.reset().setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity).play();R.cur.clampWhenFinished=once;}
+    rigPlay(R,n,.09,once,rate);
+    R.mixer.update(dt);
+    h.position.y=0;
+    guardianDynamics(h,R,dt);
+    return true;
+  }
   function driveHyRig(h, dt) {
+    if(h.userData.rig && h.userData.rig.guardian) return driveGuardian(h,h.userData.rig,dt);
     var R = h.userData.rig;
     if (!R || !R.actions.Idle_Sword || !R.actions.Walk) return false;
     var sp = player.speedN || 0, ts = 1;
@@ -35294,6 +35442,10 @@ function initGame(root) {
     }
     resetSwordContact(h);
     R.mixer.update(dt);
+    if (isFemale()) secondaryMotion(h, dt, PSEC);
+    if (isFemale() && player.f.wpObj && !isBowMode()) stabilizeSpearGrip(h, player.f.wpObj);
+    if (isFemale()) heroineArmOffset(h, dt);
+    if (isFemale() && player.blocking && player.attackStep < 0) heroineBlockPose(h);
     h.position.set(0, 0, 0);
     const evade = _fl ? Math.sin(Math.PI * (1 - player.flipT / player.flipDur)) : 0;
     h.rotation.set(0.22 * evade - 0.12 * clamp2(player.hurtT / 0.28, 0, 1), 0, 0);
@@ -39518,6 +39670,93 @@ function initGame(root) {
   }
   var QUEEN = null;
   var QATK = { t: 0, cd: 1.5, busy: false };
+  // Secondary motion for the queen: the hips and the chest ride on a damped spring that
+  // reads the body's own sway and bob off the clip each frame, so the motion lags the
+  // stride instead of being baked into it. Physics, not keyframes: the spring is what
+  // makes a turn or a landing overshoot, and the damping is what keeps it off the jelly.
+  var QSEC = { on: true, hip: 0, hipV: 0, ch: 0, chV: 0, ly: null, yawPrev: null,
+               flY: null, frY: null, flV: 0, frV: 0 };
+  var _qsW = new THREE.Quaternion(), _qsP = new THREE.Quaternion(), _qsT = new THREE.Quaternion();
+  var _qsV = new THREE.Vector3(), _qsV2 = new THREE.Vector3(), _qsRoll = new THREE.Vector3(), _qsPitch = new THREE.Vector3();
+  function qsRotWorld(bone, axis, deg) {
+    if (!bone || !bone.parent || !deg) return;
+    bone.parent.getWorldQuaternion(_qsP);
+    _qsW.setFromAxisAngle(axis, deg * Math.PI / 180);
+    _qsT.copy(_qsP).invert().multiply(_qsW).multiply(_qsP);
+    bone.quaternion.premultiply(_qsT);
+  }
+  // Physics, not keyframes. Each footfall feeds an impulse into a damped spring, so the
+  // hips answer the stride a beat late and the chest answers the hips; a turn feeds the
+  // same spring from the yaw rate, which is why she leans into it and settles after.
+  function queenSecondary(q, dt) { secondaryMotion(q, dt, QSEC); }
+  // The player's body gets a wider spring than the arena queen: on a phone at gameplay
+  // distance a degree and a half reads as nothing at all, which is exactly what he said
+  // twice. Roughly five degrees at the hips with the chest countering behind it is the
+  // range he asked for; the damping is unchanged, so it still settles instead of jiggling.
+  var PSEC = { on: true, hip: 0, hipV: 0, ch: 0, chV: 0, ly: null, yawPrev: null,
+               flY: null, frY: null, flV: 0, frV: 0, hipMax: 5.0, chMax: 3.2, imp: 70 };
+  function secondaryMotion(q, dt, S) {
+    if (!S.on || !q) return;
+    var pel = q.getObjectByName("pelvis"), s2 = q.getObjectByName("spine_02"), s3 = q.getObjectByName("spine_03");
+    var fl = q.getObjectByName("foot_l"), fr = q.getObjectByName("foot_r");
+    if (!pel || !fl || !fr) return;
+    var inv = 1 / Math.max(dt, 1e-3);
+    // The feet are read in world space, so the body's own base has to be world space too.
+    // The player's holder sits inside the player group with a local position of zero, so
+    // q.position reported 0 while the body stood at hip height: every foot clearance test
+    // then read as "in the air" and the spring never got a footfall impulse.
+    var _qw = q.getWorldPosition(new THREE.Vector3());
+    fl.getWorldPosition(_qsV); fr.getWorldPosition(_qsV2);
+    var yl = _qsV.y - _qw.y, yr2 = _qsV2.y - _qw.y;
+    var xl = _qsV.x - _qw.x, xr = _qsV2.x - _qw.x;
+    if (S.flY === null) {
+      S.flY = yl; S.frY = yr2; S.yawPrev = q.rotation.y;
+      S.flV = 0; S.frV = 0; S.ly = (xl + xr) * 0.5;
+      return;
+    }
+    var flv = (yl - S.flY) * inv, frv = (yr2 - S.frY) * inv;
+    // Ground clearance is measured against the body's own low point, not a fixed height.
+    // The player's holder stands at hip height, so her feet never came near the 0.14 world
+    // threshold the queen's rig was tuned on: no footfall impulse ever fired and the spring
+    // sat at a few hundredths of a degree. The low point drops instantly and creeps up
+    // slowly, so it tracks the sole through the stride whatever the rig's height is.
+    if (S.loY === undefined) { S.loY = Math.min(yl, yr2); S.hiY = Math.max(yl, yr2); }
+    S.loY = Math.min(Math.min(yl, yr2), S.loY + 0.35 * dt);
+    S.hiY = Math.max(Math.max(yl, yr2), S.hiY - 0.35 * dt);
+    // Edge-triggered on the sole reaching its low zone, not on a two-frame velocity sign
+    // change: the sign test only fires when two consecutive frames happen to straddle the
+    // landing, so on a slow frame rate it silently missed most steps. Entering the low zone
+    // fires exactly once per foot plant at any frame rate.
+    // The low zone is a fraction of this stride's own vertical range, so it holds whatever
+    // height the rig stands at and however much the clip lifts the feet.
+    var _rng = Math.max(0.06, S.hiY - S.loY), _zone = _rng * 0.35;
+    var lowL = yl - S.loY < _zone, lowR = yr2 - S.loY < _zone;
+    var plantedL = lowL && !S.lowL, plantedR = lowR && !S.lowR;
+    S.lowL = lowL; S.lowR = lowR;
+    S.flY = yl; S.frY = yr2; S.flV = flv; S.frV = frv;
+    var mx = (xl + xr) * 0.5;
+    var mxv = (mx - S.ly) * inv; S.ly = mx;
+    var yr3 = Math.atan2(Math.sin(q.rotation.y - S.yawPrev), Math.cos(q.rotation.y - S.yawPrev)) * inv;
+    S.yawPrev = q.rotation.y;
+    S.n = (S.n || 0) + 1;
+    var _imp = S.imp || 26;
+    if (plantedL) { S.impL = (S.impL || 0) + 1; S.hipV -= _imp; S.chV -= _imp * 0.35; }
+    if (plantedR) { S.impR = (S.impR || 0) + 1; S.hipV += _imp; S.chV += _imp * 0.35; }
+    var dHip = clamp2(-mxv * 2.2 - yr3 * 0.55, -20, 20);
+    S.hipV += (-46 * S.hip - 7.2 * S.hipV + dHip) * dt;
+    S.hip += S.hipV * dt;
+    S.hip = clamp2(S.hip, -(S.hipMax || 1.6), (S.hipMax || 1.6));
+    var dCh = clamp2(-yr3 * 0.35, -8, 8);
+    S.chV += (-38 * S.ch - 6.4 * S.chV + dCh) * dt;
+    S.ch += S.chV * dt;
+    S.ch = clamp2(S.ch, -(S.chMax || 1.0), (S.chMax || 1.0));
+    _qsRoll.set(Math.sin(q.rotation.y), 0, Math.cos(q.rotation.y));
+    _qsPitch.set(Math.cos(q.rotation.y), 0, -Math.sin(q.rotation.y));
+    qsRotWorld(pel, _qsRoll, S.hip);
+    qsRotWorld(s2, _qsRoll, -S.hip * 0.45);
+    qsRotWorld(s3, _qsRoll, -S.ch * 0.5);
+    qsRotWorld(s3, _qsPitch, S.ch);
+  }
   function queenUpdate(dt) {
     if (isFemale()) { if (QUEEN) QUEEN.visible = false; return; }
     if (!QUEEN && MODELS.hy_queen) {
@@ -39536,6 +39775,7 @@ function initGame(root) {
     var _rg = QUEEN.userData.rig;
     if (!_rg || !_rg.mixer) return;
     _rg.mixer.update(dt);
+    guardianDynamics(QUEEN, _rg, dt);
     // She fights the raiders, not the player: she has no hurt or death clip, so
     // she stays an ally in the arena. One swing per engagement, then back to walking.
     if (!_rg.actions.Attack_A) return;
@@ -41530,7 +41770,7 @@ function initGame(root) {
   }
   if (new URLSearchParams(location.search).has("qa")) { window.__reattach = function() { try { applyHeroWeapon(); } catch (_e) {} }; }
   if (new URLSearchParams(location.search).has("qa")) (function() {
-    var VT = "v261-0a1e456-0814", el = document.createElement("div");
+    var VT = "v265-guardian", el = document.createElement("div");
     el.style.cssText = "position:fixed;left:6px;bottom:4px;z-index:99999;font:10px/1.2 monospace;color:#ffe9a8;opacity:.75;pointer-events:none;text-shadow:0 1px 2px #000";
     ROOT.appendChild(el);
     setInterval(function() {
@@ -41585,33 +41825,67 @@ function initGame(root) {
   syncMuteButton(!!Snd.muted);
   var TRACK_MUSIC_ON = false;
   var Music = /* @__PURE__ */ (function() {
-    var el = null, started = false;
+    var el = null, started = false, pending = false, objUrl = null;
+    // The private playtest host serves this game behind a content lease that its fetch
+    // shim adds to every request. An <audio> element asking for "./a/music.mp3" carries
+    // no lease, so that host refuses the file and the procedural sequencer plays in its
+    // place: same game, different soundtrack, which reads as "the music changed". Pulling
+    // the bytes through fetch and playing them from a blob puts the track on the same
+    // request path as the model archives, so both hosts play the shipped track.
+    function load() {
+      try {
+        fetch("./a/music.mp3").then(function(r) {
+          return r.ok ? r.blob() : null;
+        }).then(function(b) {
+          if (!b) return;
+          objUrl = URL.createObjectURL(b);
+          if (el) {
+            el.src = objUrl;
+            if (pending) play();
+          }
+        }).catch(function() {
+        });
+      } catch (e) {
+      }
+    }
     function ensure() {
       if (el) return el;
       el = new Audio();
-      el.src = "./a/music.mp3";
       el.loop = true;
       el.volume = 0.25;
       el.muted = Snd.muted;
+      el.src = objUrl || "./a/music.mp3";
       return el;
     }
+    function play() {
+      if (started || !el || !el.src) {
+        pending = true;
+        return;
+      }
+      try {
+        var p = el.play();
+        if (p && p.then) p.then(function() {
+          started = true;
+          pending = false;
+          TRACK_MUSIC_ON = true;
+        }).catch(function() {
+          pending = true;
+        });
+        else {
+          started = true;
+          pending = false;
+          TRACK_MUSIC_ON = true;
+        }
+      } catch (e) {
+        pending = true;
+      }
+    }
+    load();
     return {
       kick: function() {
         if (started) return;
-        var a = ensure();
-        try {
-          var p = a.play();
-          if (p && p.then) p.then(function() {
-            started = true;
-            TRACK_MUSIC_ON = true;
-          }).catch(function() {
-          });
-          else {
-            started = true;
-            TRACK_MUSIC_ON = true;
-          }
-        } catch (e) {
-        }
+        ensure();
+        play();
       },
       syncMute: function() {
         if (el) el.muted = Snd.muted;
@@ -41637,6 +41911,35 @@ function initGame(root) {
   });
   G.qaNoTech = /[?&]notech/.test(location.search);
   if (new URLSearchParams(location.search).has("qa")) window.__nile = {
+    qaJiggle: function(on){ QSEC.on = !!on; PSEC.on = !!on; if(!on){QSEC.hip=QSEC.hipV=QSEC.ch=QSEC.chV=0;PSEC.hip=PSEC.hipV=PSEC.ch=PSEC.chV=0;} return QSEC.on; },
+    get jigglePlayer(){ return { on:PSEC.on, hip:+PSEC.hip.toFixed(3), hipV:+PSEC.hipV.toFixed(3), ch:+PSEC.ch.toFixed(3), chV:+PSEC.chV.toFixed(3),
+      flY: PSEC.flY===null?null:+PSEC.flY.toFixed(3), frY: PSEC.frY===null?null:+PSEC.frY.toFixed(3),
+      flV: +PSEC.flV.toFixed(2), frV: +PSEC.frV.toFixed(2), ly: PSEC.ly===null?null:+PSEC.ly.toFixed(3),
+      n: PSEC.n||0, impL: PSEC.impL||0, impR: PSEC.impR||0, loY: PSEC.loY===undefined?null:+PSEC.loY.toFixed(3) }; },
+    reattach: function(){ applyHeroWeapon(); return true; },
+    // QA only: the right hand's world frame, so the spear seat can be solved instead of
+    // nudged by eye. The spear model runs along its own +Y, so the rotation that puts the
+    // shaft in the fist is the one that maps +Y onto the grip direction in hand space.
+    get handQ() {
+      var h = player.f && player.f.hyHolder;
+      if (!h) return null;
+      h.updateMatrixWorld(true);
+      var b = h.getObjectByName("hand_r");
+      if (!b) return null;
+      var q = new THREE.Quaternion();
+      b.getWorldQuaternion(q);
+      var axes = {};
+      [["x", new THREE.Vector3(1,0,0)], ["y", new THREE.Vector3(0,1,0)], ["z", new THREE.Vector3(0,0,1)]].forEach(function(p){
+        var v = p[1].clone().applyQuaternion(q);
+        axes[p[0]] = [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)];
+      });
+      var ws = new THREE.Vector3(); b.getWorldScale(ws);
+      var wp = new THREE.Vector3(); b.getWorldPosition(wp);
+      return { q: [q.x, q.y, q.z, q.w].map(function(v){ return +v.toFixed(4); }), axes: axes,
+               worldScale: [+ws.x.toFixed(3), +ws.y.toFixed(3), +ws.z.toFixed(3)],
+               world: [+wp.x.toFixed(3), +wp.y.toFixed(3), +wp.z.toFixed(3)] };
+    },
+    get jiggle(){ return { on:QSEC.on, hip:+QSEC.hip.toFixed(3), hipV:+QSEC.hipV.toFixed(3), ch:+QSEC.ch.toFixed(3), chV:+QSEC.chV.toFixed(3) }; },
     get training() { return { ...academy.snapshot(), drill: yard.drill, riteCooldown: G.abilityCd, flipHits: flipContacts.size, rangeHits: yardHits, dummyHits: yardDummyHits, brokenTargets: yard.brokenTargets, techniqueReady: !technique && techniqueCooldown<=0, bowDraw, bowFollow, lastTechniquePlayed }; },
     get rangeTarget() {
       const point = yard.drill === "range" && yard.focusPoint(playerPos());
