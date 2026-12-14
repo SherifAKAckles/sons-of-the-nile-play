@@ -31908,6 +31908,7 @@ function initGame(root) {
     Input.keys[e.code] = true;
     var t = G.rt;
     if (e.code === "KeyJ" || e.code === "KeyZ") queueSlash();
+    if (e.code === "KeyC") { G.orbitOn = !G.orbitOn; }
     if (e.code === "Space") Input.jumpQueuedAt = t;
     if (e.code === "KeyE") Input.abilityQueuedAt = t;
     if (e.code === "KeyQ" && G.state === "playing" && yard.drill === "moves") {
@@ -34429,7 +34430,8 @@ function initGame(root) {
       if (o.isMesh) {
         if(key === HEROINE_KEY) {
           var original = o.material;
-          o.material = new THREE.MeshLambertMaterial({skinning:true,vertexColors:!!o.geometry.attributes.color,map:original.map||null,side:THREE.DoubleSide,emissive:0x21190f,emissiveMap:original.map||null});
+          var _hmap = original.map ? contrastHerSkin(original.map) : null;
+          o.material = new THREE.MeshLambertMaterial({skinning:true,vertexColors:!!o.geometry.attributes.color,map:_hmap,color:0xffe4c6,side:THREE.DoubleSide,emissive:0x140e08,emissiveMap:_hmap});
           o.frustumCulled=false;
           return;
         }
@@ -34470,7 +34472,14 @@ function initGame(root) {
     if (HY_SPEC[key].yaw) root2.rotation.y = HY_SPEC[key].yaw;
     holder.add(root2);
     holder.scale.setScalar(HY_SPEC[key].h / Math.max(0.01, _sz.y));
-    if(key===HEROINE_KEY){root2.position.set(0,0,0);holder.scale.setScalar(1);}
+    if(key===HEROINE_KEY){
+      root2.position.set(0,0,0);holder.scale.setScalar(1);
+      // The ink-wash arena is pale grey everywhere; she was pale grey in it. A soft
+      // warm light riding with her gives the silhouette something to read against.
+      var _hl = new THREE.PointLight(0xffdca8, 1.25, 5.0, 2);
+      _hl.position.set(0.30, 1.45, 0.95);
+      holder.add(_hl);
+    }
     if (_rig) {
       try {
         var mx = new THREE.AnimationMixer(root2), ac = {};
@@ -35237,6 +35246,46 @@ function initGame(root) {
     for(var p of S.pts) S.attr.setY(p[0],p[1]+Math.max(-.014,Math.min(.014,S.a*p[2]+S.b*p[3])));
     S.attr.needsUpdate=true;
   }
+  // Her clips are long Mixamo takes; the game's swing windows are short. Playing a
+  // 3.5 s take through a 0.3 s window means 12x speed, which reads as a blur. The
+  // swing now keeps the window it needs, up to a cap, and plays at a rate that can
+  // be read. The hit is a fraction of attackDur either way, so the blade still lands
+  // where the damage lands.
+  var HER_ATTACK_CLIPS = ["Slash", "Kick", "Attack", "Attack2"];
+  var HER_RATE_MAX = 2.4;
+  var HER_WINDOW_MAX = 2.5;
+  var HER_MOVE_RATE = 0.9;
+  function herWindow(clipDur, base) {
+    var w = clipDur / HER_RATE_MAX;
+    if (w > base * HER_WINDOW_MAX) w = base * HER_WINDOW_MAX;
+    return w > base ? w : base;
+  }
+  function herRate(clipDur, win) { return clipDur / Math.max(0.06, win); }
+  function herRig() {
+    try { return player.f && player.f.hyHolder && player.f.hyHolder.userData.rig; } catch (_e) { return null; }
+  }
+  function contrastHerSkin(texture) {
+    if (!texture || !texture.image || !texture.image.width) return texture;
+    var c = document.createElement("canvas");
+    c.width = texture.image.width; c.height = texture.image.height;
+    var g2 = c.getContext("2d");
+    g2.drawImage(texture.image, 0, 0);
+    var px = g2.getImageData(0, 0, c.width, c.height), d = px.data;
+    var K = 1.32, S = 1.2;
+    for (var i = 0; i < d.length; i += 4) {
+      var r = d[i], gg = d[i + 1], b = d[i + 2];
+      var l = 0.299 * r + 0.587 * gg + 0.114 * b;
+      r = l + (r - l) * S; gg = l + (gg - l) * S; b = l + (b - l) * S;
+      d[i] = Math.max(0, Math.min(255, (r - 128) * K + 128));
+      d[i + 1] = Math.max(0, Math.min(255, (gg - 128) * K + 128));
+      d[i + 2] = Math.max(0, Math.min(255, (b - 128) * K + 128));
+    }
+    g2.putImageData(px, 0, 0);
+    var t = new THREE.Texture(c);
+    t.needsUpdate = true;
+    t.flipY = texture.flipY;
+    return t;
+  }
   function driveGuardian(h,R,dt) {
     var speed=player.speedN||0, n="Idle", once=false, rate=1, a=R.actions;
     var last=R.cur && R.cur.getClip().name;
@@ -35244,8 +35293,8 @@ function initGame(root) {
     else if(player.hurtT>.15){n="Impact";once=true;}
     else if(technique){n="SpinKick";once=true;rate=a[n].getClip().duration/Math.max(.15,technique.move.duration);}
     else if(player.attackStep>=0){
-      n=["Slash","Slash2","Attack","Attack2"][player.attackStep%4];once=true;
-      rate=a[n].getClip().duration/Math.max(.15,player.attackDur||.4);
+      n=HER_ATTACK_CLIPS[player.attackStep%4];once=true;
+      rate=herRate(a[n].getClip().duration, player.attackDur||.4);
     } else if(air.mode==="jump"||air.mode==="dive"||air.mode==="backflip"){
       n=air.mode==="backflip"?"SpinKick":"Jump";once=true;
     } else if(player.blocking){
@@ -35257,6 +35306,7 @@ function initGame(root) {
     else if(player.dashT>0||speed>.65)n="Run";
     else if(speed>.04)n="Walk";
     if(!R.cur){R.cur=a[n];R.cur.reset().setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity).play();R.cur.clampWhenFinished=once;}
+    if (!once && (n === "Walk" || n === "Run" || n === "Strafe")) rate = HER_MOVE_RATE;
     rigPlay(R,n,.09,once,rate);
     R.mixer.update(dt);
     h.position.y=0;
@@ -37072,12 +37122,18 @@ function initGame(root) {
     const maxStep=2.0, standoff=move.standoff || .75;
     const gap=at ? Math.hypot(at.x-p.x,at.z-p.z) : maxStep+standoff;
     const travel=clamp2(gap-standoff,0,maxStep);
-    technique = { move, elapsed: 0, hit: false, contact: techniqueContact, sampled: false, travel, target: tgt || null, standoff, targetGap: +gap.toFixed(2) };
+    var _tm = move, _hr2 = herRig();
+    if (_hr2 && _hr2.guardian && move && move.duration) {
+      _tm = Object.assign({}, move);
+      _tm.duration = move.duration * 1.7;
+      _tm.strike = (move.strike || .55) * 1.7;
+    }
+    technique = { move: _tm, elapsed: 0, hit: false, contact: techniqueContact, sampled: false, travel, target: tgt || null, standoff, targetGap: +gap.toFixed(2) };
     lastTechniquePlayed = move.id;
     player.chainT = player.lungeT = 0;
     player.vx = player.vz = 0;
     player.blocking = false;
-    techniqueCooldown = move.duration+.11;
+    techniqueCooldown = _tm.duration+.11;
     Snd.voice("hero", "effort");
     if (move.id === "cross") Snd.punchWhoosh(); else Snd.slash(false);
     return true;
@@ -37242,6 +37298,11 @@ function initGame(root) {
     player.attackT = 0;
     player.struck = false;
     player.attackDur = COMBO[step].dur / ws.speed;
+    var _hr = herRig();
+    if (_hr && _hr.guardian) {
+      var _ha = _hr.actions[HER_ATTACK_CLIPS[step % 4]];
+      if (_ha) player.attackDur = herWindow(_ha.getClip().duration, player.attackDur);
+    }
     player.dashAttack = G.time - player.dashEndT <= 0.25 && player.dashEndT > 0;
     player.flipT = 0;
     var tgt = findSoftTarget();
@@ -40512,7 +40573,7 @@ function initGame(root) {
     // The boss pull-back used to run to nearly twice the normal distance, which
     // shrank the player to a dot in a fight that already fills the screen.
     var _legacyCam = !!G.qaCamLegacy;
-    var _baseDist = INKWASH ? (portrait ? (_camTune ? _camTune.cd : 6.9) : 6.55) : (portrait ? (_camTune ? _camTune.cd : 6.2) : 6.1);
+    var _baseDist = INKWASH ? (portrait ? (_camTune ? _camTune.cd : 4.8) : 4.3) : (portrait ? (_camTune ? _camTune.cd : 5.4) : 5.2);
     var _pull = bossNear ? (_titan ? 5.2 : (portrait ? 3.8 : 4.6)) : 0;
     camDist = damp2(camDist, _legacyCam ? _baseDist + _pull : bossDistance(_baseDist, _pull, portrait ? 7.4 : 8.6), 4, dt);
     var fx = pp.x, fz = pp.z;
@@ -40666,8 +40727,13 @@ function initGame(root) {
       pitch = lerp2(pitch, 0.10, camAimW);
       camDist = lerp2(camDist, _baseDist * 0.86, camAimW);
     }
-    var cx = camFocus.x + Math.sin(camYaw + _camYawOff) * Math.cos(pitch) * camDist;
-    var cz = camFocus.z + Math.cos(camYaw + _camYawOff) * Math.cos(pitch) * camDist;
+    // "Look at her": C toggles a slow circle around the fighter at close range. It
+    // only changes where the camera sits on its own orbit, so the fight, the lock-on
+    // and the framing rules all keep working; press C again and it returns.
+    var _orb = G.orbit || 0;
+    if (G.orbitOn) { _orb += 1.0 * dt; G.orbit = _orb; camDist = Math.min(camDist, 4.55); pitch = Math.min(pitch, 0.16); }
+    var cx = camFocus.x + Math.sin(camYaw + _camYawOff + _orb) * Math.cos(pitch) * camDist;
+    var cz = camFocus.z + Math.cos(camYaw + _camYawOff + _orb) * Math.cos(pitch) * camDist;
     var cy = camFocus.y + Math.sin(pitch) * camDist;
     if (camAimW > 1e-3) {
       var _aimFov = camera.fov;
