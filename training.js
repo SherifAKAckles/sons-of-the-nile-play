@@ -1,14 +1,14 @@
 export const TECHNIQUES = [
-  { id: 'roundhouse', standoff: .80, name: 'Roundhouse Kick', xp: 12, duration: .92, strike: .55, damage: 64, push: 5, text: 'The basic kick: fast, wide, lands from mid range.',
+  { id: 'roundhouse', standoff: .80, name: 'Spear Thrust', xp: 12, duration: 0.93, strike: .55, damage: 64, push: 5, clip: 'SpearThrust', text: 'The spear goes out straight from the hip: her basic strike, lands from mid range.',
     mocap: 'roundhouse', mocapTrim: [0.75, 1.35], mocapFollow: 0.18, mocapContact: 'foot_r',
     shot: { off: 1.52, dist: 1.10, pitch: 0.15 } },
-  { id: 'spinning', standoff: .90, name: 'Spinning Back Kick', xp: 20, duration: 1.03, strike: .59, damage: 72, push: 8, text: 'Breaks a frontal guard and sends the target back.',
+  { id: 'spinning', standoff: .90, name: 'Rising Thrust', xp: 20, duration: 0.66, strike: .59, damage: 72, push: 8, clip: 'SpearRise', text: 'The point comes up under the guard and lifts the target off its feet.',
     mocap: 'spinning', mocapTrim: [1.15, 1.92], mocapFollow: 0.30, mocapContact: 'foot_r',
     shot: { off: 1.40, dist: 0.90, pitch: 0.12 } },
-  { id: 'cross', standoff: .70, name: 'Cross Punch', xp: 20, duration: .85, strike: .56, damage: 61, push: 4, text: 'Covers the most ground to catch a retreating foe.',
+  { id: 'cross', standoff: .70, name: 'Overhead Smash', xp: 20, duration: 0.85, strike: .56, damage: 61, push: 4, clip: 'SpearSmash', text: 'The shaft comes over the top and down; it covers ground and catches a retreating foe.',
     mocap: 'cross', mocapTrim: [0.85, 1.15], mocapFollow: 0.12, mocapContact: 'hand_r',
     shot: { off: 1.95, dist: 1.02, pitch: 0.10 } },
-  { id: 'knee', standoff: 1.00, name: 'Flying Kick', xp: 20, duration: .95, strike: .55, damage: 87, push: 5, text: 'Deals the most damage when you close to short range.',
+  { id: 'knee', standoff: 1.00, name: 'Spear Spin', xp: 20, duration: 0.48, strike: .55, damage: 87, push: 5, clip: 'SpearSpin', text: 'A full turn of the shaft: the heaviest hit, and it clears the ground around her.',
     mocap: 'knee', mocapTrim: [0.20, 0.70], mocapFollow: 0.05, mocapContact: 'foot_l',
     shot: { off: 1.05, dist: 1.02, pitch: 0.17 } },
 ];
