@@ -1,15 +1,15 @@
 export const TECHNIQUES = [
-  { id: 'roundhouse', standoff: .80, name: 'Roundhouse Kick', xp: 12, duration: .92, strike: .55, damage: 64, push: 5, text: 'The basic kick: fast, wide, lands from mid range.',
-    mocap: 'roundhouse', mocapTrim: [0.75, 1.35], mocapFollow: 0.18, mocapContact: 'foot_r',
+  { id: 'roundhouse', standoff: .80, name: 'Roundhouse Kick', xp: 12, duration: 1.11, strike: 0.53153, damage: 64, push: 5, text: 'The basic kick: fast, wide, lands from mid range.',
+    mocap: 'roundhouse', mocapTrim: [0.51, 1.1], mocapFollow: 0.52, mocapContact: 'foot_r',
     shot: { off: 1.52, dist: 1.10, pitch: 0.15 } },
-  { id: 'spinning', standoff: .90, name: 'Spinning Back Kick', xp: 20, duration: 1.03, strike: .59, damage: 72, push: 8, text: 'Breaks a frontal guard and sends the target back.',
-    mocap: 'spinning', mocapTrim: [1.15, 1.92], mocapFollow: 0.30, mocapContact: 'foot_r',
+  { id: 'spinning', standoff: .90, name: 'Spinning Back Kick', xp: 20, duration: 1.41, strike: 0.58156, damage: 72, push: 8, text: 'Breaks a frontal guard and sends the target back.',
+    mocap: 'spinning', mocapTrim: [1.07, 1.89], mocapFollow: 0.59, mocapContact: 'foot_r',
     shot: { off: 1.40, dist: 0.90, pitch: 0.12 } },
-  { id: 'cross', standoff: .70, name: 'Cross Punch', xp: 20, duration: .85, strike: .56, damage: 61, push: 4, text: 'Covers the most ground to catch a retreating foe.',
-    mocap: 'cross', mocapTrim: [0.85, 1.15], mocapFollow: 0.12, mocapContact: 'hand_r',
+  { id: 'cross', standoff: .70, name: 'Cross Punch', xp: 20, duration: 0.87, strike: 0.51724, damage: 61, push: 4, text: 'Covers the most ground to catch a retreating foe.',
+    mocap: 'cross', mocapTrim: [0.68, 1.13], mocapFollow: 0.42, mocapContact: 'hand_r',
     shot: { off: 1.95, dist: 1.02, pitch: 0.10 } },
-  { id: 'knee', standoff: 1.00, name: 'Flying Kick', xp: 20, duration: .95, strike: .55, damage: 87, push: 5, text: 'Deals the most damage when you close to short range.',
-    mocap: 'knee', mocapTrim: [0.20, 0.70], mocapFollow: 0.05, mocapContact: 'foot_l',
+  { id: 'knee', standoff: 1.00, name: 'Flying Kick', xp: 20, duration: 1.05, strike: 0.37143, damage: 87, push: 5, text: 'Deals the most damage when you close to short range.',
+    mocap: 'knee', mocapTrim: [0, 0.39], mocapFollow: 0.66, mocapContact: 'foot_l',
     shot: { off: 1.05, dist: 1.02, pitch: 0.17 } },
 ];
 export const BOW_COST = 1800;

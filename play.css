@@ -319,3 +319,59 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 @media (max-width: 560px), (max-height: 500px) {
   #nile #titlePanel #buildStamp { position: static !important; text-align: right; margin-top: 6px; bottom: auto; }
 }
+
+/* River gate menu. Keep the live court visible behind the lettering. */
+#nile #titlePanel {
+  --gold:#f1c47c;
+  align-items:center; justify-content:flex-start;
+  padding:clamp(16px,6vw,112px);
+  background:linear-gradient(90deg,#09191bfd 0%,#0b1c1ff5 24%,#0c2021c9 41%,#10212814 74%);
+}
+#nile #titlePanel .card {
+  background:none;border:0;box-shadow:none;width:min(100%,490px);padding:8px 6px;
+  display:flex;flex-direction:column;gap:clamp(4px,1.3vh,14px);scrollbar-width:thin;
+  scrollbar-color:#9f8252 transparent;align-items:stretch;text-shadow:none;
+}
+#nile #titlePanel .card>* {flex-shrink:0;order:0;margin:0}
+#nile #titlePanel .card::before,#nile #titlePanel #buildStamp {display:none}
+#nile #titlePanel .riverMark {color:var(--gold);display:flex;align-items:center;gap:16px}
+#nile #titlePanel .riverMark:after {content:"";height:1px;flex:1;background:linear-gradient(90deg,#deb37399,transparent)}
+#nile #titlePanel .card h1 {max-width:none;color:#fff0d2;font:normal clamp(34px,min(5.4vw,8vh),63px)/1 Georgia,serif;letter-spacing:-.045em;white-space:nowrap;margin:0}
+#nile #titlePanel h1 i {font-size:.58em;color:var(--gold);letter-spacing:-.04em}
+#nile #titlePanel #journey {color:#e8e4d4;font:14px/1.6 system-ui}
+#nile #titlePanel #journey b {color:var(--gold)}
+#nile #titlePanel .card .row {gap:6px 14px;align-items:center;justify-content:flex-start;margin:0!important}
+#nile #titlePanel .card .btn {
+  color:#eee4ce;background:transparent!important;box-shadow:none!important;text-shadow:none;
+  font:500 14px/1.3 system-ui!important;letter-spacing:.02em;border:none!important;
+  border-radius:0;padding:8px 2px!important;min-height:38px;animation:none!important;transform:none;
+}
+#nile #titlePanel .btn:focus-visible {outline:2px solid #fff1c8;outline-offset:2px}
+#nile #titlePanel .card .btn:is(:hover,[aria-pressed=true],.gold) {color:var(--gold);box-shadow:inset 0 -2px var(--gold)!important}
+#nile #titlePanel :is(#genderRow,#diffRow) .btn {font-size:12px!important;letter-spacing:.1em}
+#nile #titlePanel #diffRow:before {content:'DIFFICULTY'}
+#nile #titlePanel #genderRow span,#nile #titlePanel #diffRow:before {width:86px;color:#bac9be;font:11px system-ui;letter-spacing:.1em}
+#nile #titlePanel #playRow .btn:first-of-type:not([hidden]),#nile #titlePanel #resumeWave[hidden]+#startBtn {
+  color:#142323;background:#edc484!important;padding:13px 22px!important;min-width:210px;
+  font-weight:700!important;letter-spacing:.06em;clip-path:polygon(0 0,96% 0,100% 50%,96% 100%,0 100%);
+}
+#nile #titlePanel #playRow .btn:hover {filter:brightness(1.15)}
+#nile #titlePanel #resumeWave[hidden] {display:none}
+#nile #titlePanel .card #chestBtn {color:var(--gold);border-top:1px solid #dbb77655!important;text-align:left;width:100%;font-size:15px!important}
+#nile #titlePanel #chestBtn:disabled {color:#c0cdbf;opacity:1;cursor:default}
+#nile #titlePanel #walletHint {color:#ced9cf;font:12px/1.5 system-ui}
+#nile #titlePanel .card #moreBtn {align-self:flex-start;font-size:11px!important;letter-spacing:.16em;opacity:1!important}
+#nile #titlePanel .card #pickLine {font:13px/1.4 system-ui!important;color:#eee2ca}
+@media(max-width:850px),(max-height:590px){
+  #nile #titlePanel {padding:12px 5vw;background:linear-gradient(90deg,#081a1bf7,#0b2021de 57%,#0b20214a)}
+  #nile #titlePanel .card {gap:4px}
+  #nile #titlePanel .card .row {column-gap:10px}
+  #nile #titlePanel .card .btn {min-height:34px}
+  #nile #titlePanel #journey {font-size:12px}
+  #nile #titlePanel #genderRow span,#nile #titlePanel #diffRow:before {width:68px;font-size:10px}
+}
+@media(max-height:500px){
+  #nile #titlePanel .riverMark {display:none}
+  #nile #titlePanel .card h1 {font-size:30px}
+  #nile #titlePanel .card {gap:2px}
+}
