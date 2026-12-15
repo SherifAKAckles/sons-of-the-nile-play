@@ -42140,6 +42140,7 @@ function initGame(root) {
   G.qaNoTech = /[?&]notech/.test(location.search);
   if (new URLSearchParams(location.search).has("qa")) window.__nileRig = function(){ return herRig(); };
   if (new URLSearchParams(location.search).has("qa")) window.__nileSmp = function(){ return Smp; };
+  if (new URLSearchParams(location.search).has("qa")) window.__nileSnd = function(){ return Snd; };
   if (new URLSearchParams(location.search).has("qa")) window.__nile = {
     qaJiggle: function(on){ QSEC.on = !!on; PSEC.on = !!on; if(!on){QSEC.hip=QSEC.hipV=QSEC.ch=QSEC.chV=0;PSEC.hip=PSEC.hipV=PSEC.ch=PSEC.chV=0;} return QSEC.on; },
     get jigglePlayer(){ return { on:PSEC.on, hip:+PSEC.hip.toFixed(3), hipV:+PSEC.hipV.toFixed(3), ch:+PSEC.ch.toFixed(3), chV:+PSEC.chV.toFixed(3),
