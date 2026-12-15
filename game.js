@@ -31189,7 +31189,24 @@ function initGame(root) {
   }
   var Snd = (function() {
     var ctx = null, master = null, sfxBus = null, musicBus = null, roomIn = null, noiseBuf = null;
-    var mixA = null, mixB = null;
+    var mixA = null, mixB = null, musicElGain = null, musicTap = null;
+    function attachMusic(el) {
+      if (!ctx || !master) return null;
+      try {
+        var src = ctx.createMediaElementSource(el);
+        var g = ctx.createGain();
+        g.gain.value = 0.72;
+        src.connect(g);
+        g.connect(master);
+        musicTap = ctx.createAnalyser();
+        musicTap.fftSize = 1024;
+        g.connect(musicTap);
+        musicElGain = g;
+        return g;
+      } catch (e) {
+        return null;
+      }
+    }
     var muted = store.get("muted", false);
     // A voice line owns the mix while it speaks: the bed drops ~9 dB under it and
     // comes back over the next second. The music never stops, it just gets out of
@@ -31206,11 +31223,18 @@ function initGame(root) {
       mixA.getFloatTimeDomainData(d);
       var mPeak = 0, mSum = 0;
       for (var i = 0; i < d.length; i++) { var v = Math.abs(d[i]); if (v > mPeak) mPeak = v; mSum += d[i] * d[i]; }
+      var mt = musicTap || mixA;
+      var md = new Float32Array(mt.fftSize);
+      mt.getFloatTimeDomainData(md);
+      var tPeak = 0, tSum = 0;
+      for (var k = 0; k < md.length; k++) { var u = Math.abs(md[k]); if (u > tPeak) tPeak = u; tSum += md[k] * md[k]; }
       var e = new Float32Array(mixB.fftSize);
       mixB.getFloatTimeDomainData(e);
       var sPeak = 0, sSum = 0;
       for (var j = 0; j < e.length; j++) { var w = Math.abs(e[j]); if (w > sPeak) sPeak = w; sSum += e[j] * e[j]; }
       return { musicGain: +musicBus.gain.value.toFixed(4), sfxGain: +sfxBus.gain.value.toFixed(4),
+               track: !!musicElGain, trackGain: musicElGain ? +musicElGain.gain.value.toFixed(3) : null,
+               trackPeak: +tPeak.toFixed(5), trackRms: +Math.sqrt(tSum / md.length).toFixed(5),
                duckGain: +voiceDuckGain.toFixed(3), ducking: ctx.currentTime < voiceDuckUntil,
                musicPeak: +mPeak.toFixed(5), musicRms: +Math.sqrt(mSum / d.length).toFixed(5),
                sfxPeak: +sPeak.toFixed(5), sfxRms: +Math.sqrt(sSum / e.length).toFixed(5) };
@@ -31288,6 +31312,7 @@ function initGame(root) {
         delay.connect(wet);
         wet.connect(master);
         startDrone();
+        window.__nileAttachMusic = attachMusic;
         seq.nextTime = ctx.currentTime + 0.1;
       } catch (e) {
         ctx = null;
@@ -31751,6 +31776,7 @@ function initGame(root) {
       },
       voice: voice,
       mix: busLevels,
+      attachMusic: attachMusic,
       cast: function() {
         if (!ctx || dedup("cast")) return;
         var t = ctx.currentTime;
@@ -31784,6 +31810,8 @@ function initGame(root) {
         var dTarget = now < voiceDuckUntil ? VOICE_DUCK : 1;
         voiceDuckGain += (dTarget - voiceDuckGain) * Math.min(1, dt * (dTarget < voiceDuckGain ? 26 : 3.2));
         musicBus.gain.setTargetAtTime(MUSIC_BASE * duck * voiceDuckGain, now, 0.05);
+        if (musicElGain) musicElGain.gain.setTargetAtTime(0.72 * voiceDuckGain, now, 0.05);
+        if (window.__nileMusicDuck) window.__nileMusicDuck(voiceDuckGain);
         var L = seq.layers;
         var drumT = inMenu ? 0 : clamp2(heat * 1.7, 0, 1);
         var bassT = inMenu ? 0 : clamp2((heat - 0.18) * 1.8, 0, 1);
@@ -42068,7 +42096,14 @@ function initGame(root) {
   syncMuteButton(!!Snd.muted);
   var TRACK_MUSIC_ON = false;
   var Music = /* @__PURE__ */ (function() {
-    var el = null, started = false, pending = false, objUrl = null;
+    var el = null, started = false, pending = false, objUrl = null, musicGraph = null;
+    function ctxReady() {
+      try {
+        return !!(Snd.mix && Snd.mix());
+      } catch (e) {
+        return false;
+      }
+    }
     // The private playtest host serves this game behind a content lease that its fetch
     // shim adds to every request. An <audio> element asking for "./a/music.mp3" carries
     // no lease, so that host refuses the file and the procedural sequencer plays in its
@@ -42098,6 +42133,20 @@ function initGame(root) {
       el.volume = 0.25;
       el.muted = Snd.muted;
       el.src = objUrl || "./a/music.mp3";
+      try {
+        if (!ctxReady()) Snd.init();
+      } catch (e) {
+      }
+      try {
+        musicGraph = window.__nileAttachMusic ? window.__nileAttachMusic(el) : null;
+      } catch (e) {
+        musicGraph = null;
+      }
+      window.__nileMusicDuck = function(f) {
+        if (!el || musicGraph) return;
+        var v = 0.25 * (f == null ? 1 : f);
+        if (Math.abs(el.volume - v) > 0.003) el.volume = Math.max(0, Math.min(1, v));
+      };
       return el;
     }
     function play() {
