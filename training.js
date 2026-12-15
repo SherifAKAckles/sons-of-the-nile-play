@@ -77,10 +77,29 @@ export function createDummyDurability() {
   };
 }
 
-export function sweepTarget(start, end, target, radius) {
+// A melee swing only reaches what is in front of her. MELEE_ARC is the half-width of
+// that forward arc, in radians: 1.4 rad (80 degrees) still catches an enemy beside her
+// shoulder, and nothing behind her back can take the hit. Tune it here.
+export const MELEE_ARC = 1.4;
+
+// True when the target sits inside the forward arc of whatever is facing `yaw`.
+// Anything standing on top of her counts: that is not a facing question.
+export function inMeleeArc(x, z, yaw, target, arc) {
+  const ox = target.x - x, oz = target.z - z;
+  const reach = Math.hypot(ox, oz);
+  if (reach < 0.4) return true;
+  const limit = Math.cos(arc === undefined ? MELEE_ARC : arc);
+  return (ox * Math.sin(yaw) + oz * Math.cos(yaw)) / reach >= limit;
+}
+
+export function sweepTarget(start, end, target, radius, facing) {
   const dx = end.x - start.x, dy = end.y - start.y, dz = end.z - start.z;
   const span = dx * dx + dy * dy + dz * dz;
   const projection = span ? ((target.x - start.x) * dx + (target.y - start.y) * dy + (target.z - start.z) * dz) / span : 0;
   const t = Math.max(0, Math.min(1, projection));
-  return Math.hypot(start.x + dx * t - target.x, start.y + dy * t - target.y, start.z + dz * t - target.z) <= radius;
+  const inside = Math.hypot(start.x + dx * t - target.x, start.y + dy * t - target.y, start.z + dz * t - target.z) <= radius;
+  if (!inside) return false;
+  // No facing given (arrows, props): keep the old geometric answer.
+  if (!facing) return true;
+  return inMeleeArc(facing.x, facing.z, facing.yaw, target, facing.arc);
 }
