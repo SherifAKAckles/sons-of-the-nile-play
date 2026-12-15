@@ -31810,7 +31810,7 @@ function initGame(root) {
         var dTarget = now < voiceDuckUntil ? VOICE_DUCK : 1;
         voiceDuckGain += (dTarget - voiceDuckGain) * Math.min(1, dt * (dTarget < voiceDuckGain ? 26 : 3.2));
         musicBus.gain.setTargetAtTime(MUSIC_BASE * duck * voiceDuckGain, now, 0.05);
-        if (musicElGain) musicElGain.gain.setTargetAtTime(0.72 * voiceDuckGain, now, 0.05);
+        if (musicElGain) musicElGain.gain.value = 0.72 * voiceDuckGain;
         if (window.__nileMusicDuck) window.__nileMusicDuck(voiceDuckGain);
         var L = seq.layers;
         var drumT = inMenu ? 0 : clamp2(heat * 1.7, 0, 1);
