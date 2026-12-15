@@ -31750,6 +31750,7 @@ function initGame(root) {
         src.start();
       },
       voice: voice,
+      mix: busLevels,
       cast: function() {
         if (!ctx || dedup("cast")) return;
         var t = ctx.currentTime;
@@ -42154,7 +42155,7 @@ function initGame(root) {
   G.qaNoTech = /[?&]notech/.test(location.search);
   if (new URLSearchParams(location.search).has("qa")) window.__nileRig = function(){ return herRig(); };
   if (new URLSearchParams(location.search).has("qa")) window.__nile = {
-    mix: busLevels,
+    mix: function() { return Snd.mix ? Snd.mix() : null; },
     qaJiggle: function(on){ QSEC.on = !!on; PSEC.on = !!on; if(!on){QSEC.hip=QSEC.hipV=QSEC.ch=QSEC.chV=0;PSEC.hip=PSEC.hipV=PSEC.ch=PSEC.chV=0;} return QSEC.on; },
     get jigglePlayer(){ return { on:PSEC.on, hip:+PSEC.hip.toFixed(3), hipV:+PSEC.hipV.toFixed(3), ch:+PSEC.ch.toFixed(3), chV:+PSEC.chV.toFixed(3),
       flY: PSEC.flY===null?null:+PSEC.flY.toFixed(3), frY: PSEC.frY===null?null:+PSEC.frY.toFixed(3),
