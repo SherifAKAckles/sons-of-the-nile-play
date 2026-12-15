@@ -31801,17 +31801,19 @@ function initGame(root) {
       /* ================= MUSIC — adaptive 16-step sequencer ================= */
       update: function(dt, heat, bossMode, inMenu) {
         if (!ctx) return;
-        if (TRACK_MUSIC_ON) {
-          musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
-          return;
-        }
-        var duck = inMenu ? 0.3 : 1;
+        // The duck is computed before anything can return early: the shipped track and
+        // the procedural fallback both have to get out of the way of a voice line.
         var now = ctx.currentTime;
         var dTarget = now < voiceDuckUntil ? VOICE_DUCK : 1;
         voiceDuckGain += (dTarget - voiceDuckGain) * Math.min(1, dt * (dTarget < voiceDuckGain ? 26 : 3.2));
-        musicBus.gain.setTargetAtTime(MUSIC_BASE * duck * voiceDuckGain, now, 0.05);
         if (musicElGain) musicElGain.gain.value = 0.72 * voiceDuckGain;
         if (window.__nileMusicDuck) window.__nileMusicDuck(voiceDuckGain);
+        if (TRACK_MUSIC_ON) {
+          musicBus.gain.setTargetAtTime(0, now, 0.3);
+          return;
+        }
+        var duck = inMenu ? 0.3 : 1;
+        musicBus.gain.setTargetAtTime(MUSIC_BASE * duck * voiceDuckGain, now, 0.05);
         var L = seq.layers;
         var drumT = inMenu ? 0 : clamp2(heat * 1.7, 0, 1);
         var bassT = inMenu ? 0 : clamp2((heat - 0.18) * 1.8, 0, 1);
