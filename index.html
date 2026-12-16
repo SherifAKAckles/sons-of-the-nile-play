@@ -10,6 +10,18 @@
 </head>
 <body>
   <main id="nile" aria-label="Sons of the Nile"></main>
-  <script type="module" src="./play.js"></script>
+  <script type="module">
+    // A reload after a deployment used to keep running the previous build: the host
+    // serves every file with a ten-minute cache and no file name ever changes, so the
+    // browser answered the script request from its own cache. version.json is fetched
+    // with cache: no-store, which always goes to the network, and its stamp is put on
+    // the script URL. A new deployment is therefore a new URL and cannot be served
+    // from the old cache entry, while a save in local storage is untouched.
+    const load = (v) => import('./play.js' + (v ? '?v=' + encodeURIComponent(v) : ''));
+    fetch('./version.json', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => load(j && j.v))
+      .catch(() => load(null));
+  </script>
 </body>
 </html>
