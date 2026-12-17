@@ -7,21 +7,59 @@
   <meta name="description" content="Defend the river temples in Sons of the Nile, an Egyptian ink-wash arena brawler.">
   <title>Sons of the Nile</title>
   <link rel="stylesheet" href="./play.css">
+  <link rel="preload" as="image" href="./intro-poster.jpg">
+  <style>
+    #intro{position:fixed;inset:0;z-index:9999;background:#0a0805 url('./intro-poster.jpg') center/cover no-repeat;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease;font-family:Georgia,serif}
+    #intro.gone{opacity:0;pointer-events:none}
+    #intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none}
+    #intro.playing video{display:block}
+    #intro .shade{position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.75))}
+    #intro.playing .shade,#intro.playing #tapBegin{display:none}
+    #tapBegin{position:relative;z-index:2;margin-top:55vh;background:rgba(20,14,4,.85);color:#f3d98b;border:2px solid #c9a227;border-radius:999px;padding:16px 42px;font:inherit;font-size:22px;letter-spacing:.12em;cursor:pointer}
+    #skipIntro{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:10px 22px;font:inherit;font-size:16px;cursor:pointer}
+    #watchIntro{position:fixed;z-index:9998;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));background:rgba(0,0,0,.45);color:#f3d98b;border:1px solid rgba(201,162,39,.7);border-radius:999px;padding:7px 14px;font-family:Georgia,serif;font-size:13px;cursor:pointer;display:none}
+  </style>
 </head>
 <body>
   <main id="nile" aria-label="Sons of the Nile"></main>
+  <div id="intro" role="dialog" aria-label="Sons of the Nile intro">
+    <video id="introVideo" src="./intro.mp4" poster="./intro-poster.jpg" preload="none" playsinline></video>
+    <div class="shade"></div>
+    <button id="tapBegin" type="button">&#9654;&nbsp; Tap to begin</button>
+    <button id="skipIntro" type="button">Skip &#8250;</button>
+  </div>
+  <button id="watchIntro" type="button">&#9654; Watch intro</button>
   <script type="module">
-    // A reload after a deployment used to keep running the previous build: the host
-    // serves every file with a ten-minute cache and no file name ever changes, so the
-    // browser answered the script request from its own cache. version.json is fetched
-    // with cache: no-store, which always goes to the network, and its stamp is put on
-    // the script URL. A new deployment is therefore a new URL and cannot be served
-    // from the old cache entry, while a save in local storage is untouched.
-    const load = (v) => import('./play.js' + (v ? '?v=' + encodeURIComponent(v) : ''));
-    fetch('./version.json', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => load(j && j.v))
-      .catch(() => load(null));
+    // Intro gate: poster + Tap to begin (browsers block autoplay with sound, and the
+    // narration is the point). Skip always visible; seen-intro remembered so returning
+    // players go straight to the game, with a Watch intro replay button. ?intro=1 forces it.
+    const KEY='sons-of-nile-intro-seen';
+    const intro=document.getElementById('intro'),video=document.getElementById('introVideo');
+    const tap=document.getElementById('tapBegin'),skip=document.getElementById('skipIntro'),watch=document.getElementById('watchIntro');
+    const force=new URLSearchParams(location.search).has('intro');
+    let gameStarted=false;
+    function startGame(){
+      if(gameStarted)return;gameStarted=true;
+      // A reload after a deployment used to keep running the previous build: the host
+      // serves every file with a ten-minute cache and no file name ever changes, so the
+      // browser answered the script request from its own cache. version.json is fetched
+      // with cache: no-store, which always goes to the network, and its stamp is put on
+      // the script URL. A new deployment is therefore a new URL and cannot be served
+      // from the old cache entry, while a save in local storage is untouched.
+      const load=(v)=>import('./play.js'+(v?'?v='+encodeURIComponent(v):''));
+      fetch('./version.json',{cache:'no-store'})
+        .then((r)=>(r.ok?r.json():null))
+        .then((j)=>load(j&&j.v))
+        .catch(()=>load(null));
+    }
+    function finishIntro(){try{localStorage.setItem(KEY,'1')}catch{}video.pause();intro.classList.add('gone');watch.style.display='block';startGame();setTimeout(()=>{intro.style.display='none'},700);}
+    tap.addEventListener('click',()=>{intro.classList.add('playing');video.currentTime=0;video.play().catch(()=>intro.classList.remove('playing'));});
+    skip.addEventListener('click',finishIntro);
+    video.addEventListener('ended',finishIntro);
+    video.addEventListener('error',finishIntro);
+    watch.addEventListener('click',()=>{intro.style.display='flex';intro.classList.remove('gone','playing');watch.style.display='none';});
+    let seen=false;try{seen=localStorage.getItem(KEY)==='1'}catch{}
+    if(seen&&!force){intro.style.display='none';watch.style.display='block';startGame();}
   </script>
 </body>
 </html>
