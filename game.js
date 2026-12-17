@@ -31424,7 +31424,12 @@ function initGame(root) {
       if (!ctx || muted) return;
       duckVoice(event === "death" ? 0.9 : 0.5);
       var _sv = sampleVoiceFor(charId, event);
-      if (_sv && Smp.play(_sv, event === "death" ? 1 : 0.85, 0.95 + Math.random() * 0.1)) return;
+      // Heroine: approved real recordings (a/heroine-*.mp3), realistic level,
+      // near-natural pitch. Everyone else keeps the previous level/rate.
+      var _vol = charId === "heroine" ? (event === "death" ? 0.95 : event === "effort" ? 0.8 : 0.85)
+                                      : (event === "death" ? 1 : 0.85);
+      var _rate = charId === "heroine" ? 0.98 + Math.random() * 0.04 : 0.95 + Math.random() * 0.1;
+      if (_sv && Smp.play(_sv, _vol, _rate)) return;
       var plan = voicePlan(charId, event);
       var t = ctx.currentTime;
       var src = ctx.createOscillator();
@@ -33129,10 +33134,27 @@ function initGame(root) {
       if (this.ctx || !ctx) return;
       this.ctx = ctx;
       var self2 = this;
+      // Heroine real recordings override the old voice_f_* zip samples.
+      // If a fetch/decode fails the buffer stays empty and voice() falls
+      // through to the procedural synth, so she never goes silent.
+      var HEROINE_SFX = {
+        voice_f_attack: "./a/heroine-effort.mp3",
+        voice_f_hurt: "./a/heroine-pain.mp3",
+        voice_f_death: "./a/heroine-death.mp3"
+      };
+      Object.keys(HEROINE_SFX).forEach(function(nm) {
+        fetch(HEROINE_SFX[nm]).then(function(r) {
+          if (!r.ok) throw new Error("heroine sfx " + r.status);
+          return r.arrayBuffer();
+        }).then(function(ab) {
+          ctx.decodeAudioData(ab, function(buf) { self2.bufs[nm] = [buf]; }, function() {});
+        }).catch(function() {});
+      });
       fetchZip("sfx").then(function() {
         var names = {};
         Object.keys(ASSET_Z.sfx).forEach(function(kk) {
           var nm = kk.split("/")[0];
+          if (HEROINE_SFX[nm]) return; // superseded by a/heroine-*.mp3 above
           (names[nm] = names[nm] || []).push(ASSET_Z.sfx[kk]);
         });
         Object.keys(names).forEach(function(nm) {
