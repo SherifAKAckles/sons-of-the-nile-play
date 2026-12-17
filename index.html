@@ -52,14 +52,27 @@
         .then((j)=>load(j&&j.v))
         .catch(()=>load(null));
     }
-    function finishIntro(){try{localStorage.setItem(KEY,'1')}catch{}video.pause();intro.classList.add('gone');watch.style.display='block';startGame();setTimeout(()=>{intro.style.display='none'},700);}
+    // Watch intro is a title-screen replay button only: it must never sit over
+    // gameplay. The game builds its title as #titlePanel (removed from view with
+    // .hidden once a run starts), so mirror that panel's visibility. During the
+    // intro gate itself the Tap/Skip controls are already there, so stay hidden.
+    function syncWatch(){
+      const title=document.getElementById('titlePanel');
+      const onTitle=!!title&&!title.classList.contains('hidden');
+      const gateOpen=intro.style.display!=='none'&&!intro.classList.contains('gone');
+      const want=(onTitle&&!gateOpen)?'block':'none';
+      if(watch.style.display!==want)watch.style.display=want;
+    }
+    new MutationObserver(syncWatch).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+    function finishIntro(){try{localStorage.setItem(KEY,'1')}catch{}video.pause();intro.classList.add('gone');watch.style.display='none';startGame();setTimeout(()=>{intro.style.display='none';syncWatch();},700);}
     tap.addEventListener('click',()=>{intro.classList.add('playing');video.currentTime=0;video.play().catch(()=>intro.classList.remove('playing'));});
     skip.addEventListener('click',finishIntro);
     video.addEventListener('ended',finishIntro);
     video.addEventListener('error',finishIntro);
     watch.addEventListener('click',()=>{intro.style.display='flex';intro.classList.remove('gone','playing');watch.style.display='none';});
     let seen=false;try{seen=localStorage.getItem(KEY)==='1'}catch{}
-    if(seen&&!force){intro.style.display='none';watch.style.display='block';startGame();}
+    if(seen&&!force){intro.style.display='none';watch.style.display='none';startGame();}
+    syncWatch();
   </script>
 </body>
 </html>
