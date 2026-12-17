@@ -34685,6 +34685,29 @@ function initGame(root) {
   // clear of the body with a soft elbow and gives it a real swing on the walk. It is an
   // offset applied after the clip, so the clip's own weight transfer and shoulder motion
   // stay exactly as authored - only the arm is carried out of the silhouette.
+  // Male hero realistic khopesh grip: model hand is sculpted open and only index
+  // bones exist, so align blade with forearm, seat grip in palm, curl index, and
+  // add skin finger-wrap capsules around handle (reads as wrapped fingers at phone scale).
+  function stabilizeHeroGrip(h) {
+    var kh = h.getObjectByName("Khopesh_R"); if (!kh) return;
+    if (!kh.userData.gripBase) {
+      kh.userData.gripBase = { q: kh.quaternion.clone(), p: kh.position.clone() };
+      var skin = new THREE.MeshLambertMaterial({ color: 0x9a6642 });
+      for (var i = 0; i < 4; i++) {
+        var f = new THREE.Mesh(new THREE.TorusGeometry(0.021, 0.0085, 8, 18, Math.PI * 1.45), skin);
+        f.position.set(0, 0, -0.045 + i * 0.03); f.rotation.z = 2.25; kh.add(f);
+      }
+      var thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.045, 4, 8), skin);
+      thumb.position.set(0.018, 0.012, 0.045); thumb.rotation.set(0.7, 0, -0.9); kh.add(thumb);
+    }
+    kh.quaternion.copy(kh.userData.gripBase.q);
+    kh.rotateX(-0.42); kh.rotateZ(0.20); kh.rotateY(-0.12);
+    kh.position.copy(kh.userData.gripBase.p); kh.position.y += 0.012; kh.position.z -= 0.01;
+    ["index_01_r","index_02_r","index_03_r"].forEach(function(n, i) {
+      var b = h.getObjectByName(n); if (b) b.rotateX(0.85 - i * 0.18);
+    });
+    var wrist = h.getObjectByName("hand_r"); if (wrist) wrist.rotateZ(-0.14);
+  }
   function heroineArmOffset(h, dt) {
     var ua = h.getObjectByName("upperarm_l"), la = h.getObjectByName("lowerarm_l");
     if (!ua) return;
@@ -35719,6 +35742,8 @@ function initGame(root) {
     if (isFemale() && player.f.wpObj && !isBowMode()) stabilizeSpearGrip(h, player.f.wpObj);
     if (isFemale()) heroineArmOffset(h, dt);
     if (isFemale() && player.blocking && player.attackStep < 0) heroineBlockPose(h);
+    if (!isFemale()) stabilizeHeroGrip(h);
+
     h.position.set(0, 0, 0);
     const evade = _fl ? Math.sin(Math.PI * (1 - player.flipT / player.flipDur)) : 0;
     h.rotation.set(0.22 * evade - 0.12 * clamp2(player.hurtT / 0.28, 0, 1), 0, 0);
