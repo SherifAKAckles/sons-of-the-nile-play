@@ -32294,8 +32294,14 @@ function initGame(root) {
     bindBtn("btnTechnique", function() {
       // Yard drill as before; in the arena the same button fires the equipped
       // technique, which is what makes the captured kicks reachable in a fight.
-      if (G.state !== "playing") return;
-      if (yard.drill === "moves" || (!yard.active && arenaTechReady())) queuedTechnique = true;
+      if (G.state !== "playing" || player.dead) return;
+      if (yard.active) {
+        if (yard.drill === "moves" || arenaTechReady()) queuedTechnique = true;
+        return;
+      }
+      // Arena: keep the press for a short window rather than dropping it because the
+      // fighter is busy. The loop fires it the moment the move is allowed.
+      techTapAt = performance.now();
     });
     var bowButton = document.getElementById("btnBow");
     bowButton.addEventListener("pointerdown", function(e) {
@@ -32460,6 +32466,12 @@ function initGame(root) {
   let lastTechniquePlayed = "";
   let practiceMove = TECHNIQUES.find(move => move.id === store.get("practiceMove", ""))?.id || TECHNIQUES[0].id;
   let technique = null, techniqueCooldown = 0, queuedTechnique = false;
+  // A tap on the technique button is remembered for TECH_TAP_BUFFER ms instead of being
+  // thrown away when the fighter happens to be mid-slash, mid-dash or still in shock.
+  // Without this the press is dropped outright in exactly the moments a player taps
+  // fastest, which is what "the kick comes slow" actually was.
+  const TECH_TAP_BUFFER = 220;
+  let techTapAt = 0;
   let yardDummyHits = 0;
   const previousFeet = [new THREE.Vector3(), new THREE.Vector3()];
   let sampledFeet = false;
@@ -35584,7 +35596,7 @@ function initGame(root) {
     if (technique && !performing) technique=null;
     if (performing) {
       a[n].paused = true;
-      a[n].time = technique.move.mocapTrim[0] + technique.elapsed;
+      a[n].time = technique.move.mocapTrim[0] + technique.elapsed * (technique.move.rate || 1);
     }
     R.mixer.update(dt);
     h.position.y=0;
@@ -38141,6 +38153,11 @@ function initGame(root) {
     // The queue used to be cleared without trying in the arena, which is why a press
     // there did nothing. Both places now only clear it once the move actually starts.
     if (queuedTechnique && startTechnique()) queuedTechnique = false;
+    if (techTapAt) {
+      const _age = performance.now() - techTapAt;
+      if (_age > TECH_TAP_BUFFER || G.state !== "playing" || player.dead) techTapAt = 0;
+      else if (startTechnique()) techTapAt = 0;
+    }
     stepTechnique(dt);
     syncSwapButton();
     if (!technique && air.ready && Input.slashQueue > 0 && player.attackStep < 0 && player.dashT <= 0 && !(player.shockT > 0)) {

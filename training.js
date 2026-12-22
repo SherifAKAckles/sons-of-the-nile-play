@@ -1,5 +1,5 @@
 export const TECHNIQUES = [
-  { id: 'roundhouse', standoff: .80, name: 'Roundhouse Kick', xp: 12, duration: 1.11, strike: 0.53153, damage: 64, push: 5, text: 'The basic kick: fast, wide, lands from mid range.',
+  { id: 'roundhouse', standoff: .80, name: 'Roundhouse Kick', xp: 12, duration: 0.78, strike: 0.366, rate: 1.45, damage: 64, push: 5, text: 'The basic kick: fast, wide, lands from mid range.',
     mocap: 'roundhouse', mocapTrim: [0.51, 1.1], mocapFollow: 0.52, mocapContact: 'foot_r',
     shot: { off: 1.52, dist: 1.10, pitch: 0.15 } },
   { id: 'spinning', standoff: .90, name: 'Spinning Back Kick', xp: 20, duration: 1.41, strike: 0.58156, damage: 72, push: 8, text: 'Breaks a frontal guard and sends the target back.',
