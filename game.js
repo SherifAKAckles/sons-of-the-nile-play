@@ -31022,6 +31022,10 @@ function initGame(root) {
   // published so far, so nothing is gated for a player and the free game is the
   // game that was measured. Turning it on is a release decision, not a code change.
   var PAID = false;
+  // The free browser build is level one: the Medjay Gate, waves 1 to 10, and its
+  // boss. It is not a paywall - nothing is bought or unlocked inside the build.
+  // The free level simply ends, and the card says what the full game adds.
+  var DEMO = true;
   // What the current run is. The campaign is the ladder as authored and ends at
   // wave 30; the long night is the same fight with no ending. A chosen trial only
   // exists when the build is paid; otherwise the calendar picks one, as it always has.
@@ -32489,11 +32493,11 @@ function initGame(root) {
   var FOG_BASE = INKWASH ? 0.014 : 0.0105;
   var SKY_TECH = makeSkyTexture([[0, "#8b8577"], [0.38, "#a49b88"], [0.7, "#c0b5a0"], [1, "#dbd0ba"]]);
   scene.background = SKY;
-  scene.fog = new THREE.FogExp2(INKWASH ? 0xc4c2ad : 14721116, INKWASH ? 0.014 : 0.0105);
+  scene.fog = new THREE.FogExp2(INKWASH ? 0xcdb488 : 14721116, INKWASH ? 0.024 : 0.0105);
   var camera = new THREE.PerspectiveCamera(55, (ROOT.clientWidth || 800) / (ROOT.clientHeight || 600), 0.1, 220);
-  var hemi = new THREE.HemisphereLight(INKWASH ? 0xe7e5d6 : 16765600, INKWASH ? 0x59665d : 8014374, 0.85);
+  var hemi = new THREE.HemisphereLight(INKWASH ? 0xf0dcb4 : 16765600, INKWASH ? 0x6a5636 : 8014374, 0.55);
   scene.add(hemi);
-  var sunLight = new THREE.DirectionalLight(INKWASH ? 0xf4dbaf : 16754253, 1.08);
+  var sunLight = new THREE.DirectionalLight(INKWASH ? 0xffdcae : 16754253, 1.15);
   sunLight.position.set(-26, 15, -19);
   scene.add(sunLight);
   scene.add(sunLight.target);
@@ -32777,8 +32781,8 @@ function initGame(root) {
     var paint = texture.getContext("2d"), random = mulberry(strSeed("medjay gate"));
     paint.translate(size / 2, size / 2);
     var bed = paint.createRadialGradient(0, 0, 160, 0, 0, 478);
-    bed.addColorStop(0, INKWASH ? "rgba(224,219,198,.99)" : "rgba(209,185,133,.96)");
-    bed.addColorStop(.82, INKWASH ? "rgba(205,199,174,.95)" : "rgba(192,161,105,.92)");
+    bed.addColorStop(0, INKWASH ? "rgba(228,207,166,.99)" : "rgba(209,185,133,.96)");
+    bed.addColorStop(.82, INKWASH ? "rgba(206,182,140,.95)" : "rgba(192,161,105,.92)");
     bed.addColorStop(1, "rgba(158,122,74,0)");
     paint.fillStyle = bed;
     paint.fillRect(-size / 2, -size / 2, size, size);
@@ -32791,7 +32795,7 @@ function initGame(root) {
         var x = col * 83 + (row % 2 === 0 ? 0 : 41), y = row * 49;
         const lighter = random() < .48;
         paint.fillStyle = INKWASH
-          ? (lighter ? "rgba(250,244,220,.27)" : "rgba(79,82,73,.15)")
+          ? (lighter ? "rgba(224,204,160,.32)" : "rgba(96,74,44,.24)")
           : (lighter ? "rgba(246,219,157,.24)" : "rgba(101,71,37,.13)");
         paint.fillRect(x + 2, y + 2, 80, 46);
         paint.strokeStyle = "rgba(85,61,38,.30)";
@@ -32809,7 +32813,7 @@ function initGame(root) {
       for (let i = 0; i < 4300; i++) {
         const px = random() * size - size / 2;
         const py = random() * size - size / 2;
-        paint.fillStyle = random() > 0.52 ? "rgba(69,69,54,.11)" : "rgba(255,252,234,.22)";
+        paint.fillStyle = random() > 0.52 ? "rgba(80,60,34,.16)" : "rgba(250,236,203,.20)";
         paint.fillRect(px, py, 0.8 + random() * 3.8, 0.55 + random() * 1.65);
       }
     }
@@ -34697,7 +34701,15 @@ function initGame(root) {
         var f = new THREE.Mesh(new THREE.TorusGeometry(0.021, 0.0085, 8, 18, Math.PI * 1.45), skin);
         f.position.set(0, 0, -0.045 + i * 0.03); f.rotation.z = 2.25; kh.add(f);
       }
-      var thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.045, 4, 8), skin);
+      // This bundle is three r128, which has no CapsuleGeometry. Building the thumb
+      // from a short cylinder with a sphere at each end gives the same shape without
+      // touching the three version, so nothing else in the render moves.
+      var thumb = new THREE.Group();
+      thumb.add(new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.045, 8), skin));
+      var thumbTip = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), skin);
+      thumbTip.position.y = 0.0225; thumb.add(thumbTip);
+      var thumbRoot = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), skin);
+      thumbRoot.position.y = -0.0225; thumb.add(thumbRoot);
       thumb.position.set(0.018, 0.012, 0.045); thumb.rotation.set(0.7, 0, -0.9); kh.add(thumb);
     }
     kh.quaternion.copy(kh.userData.gripBase.q);
@@ -40345,6 +40357,7 @@ function initGame(root) {
     hideAllPanels(); G.state="playing"; startWave(cp.wave); updateHUD();
   }
   function startWave(w) {
+    if (DEMO && w > 10) { endDemo(); return; }
     SIMCOUNTS.startWave += 1;
     Trail.hardReset();
     Snd.waveStart();
@@ -40725,6 +40738,18 @@ function initGame(root) {
     document.getElementById("overStats").innerHTML = _nudge + _rules + "You reached <b>wave " + G.wave + "</b> with a score of <b>" + G.score + "</b>.<br>Deepest wave ever: " + SAVE.deepest + " &nbsp;\u2022&nbsp; Best score: " + SAVE.bestScore + "<br>ANKH held: " + SAVE.coins + boardHtml(_hl);
     document.getElementById("reviveBtn").style.display = G.reviveUsed || won ? "none" : "";
     document.getElementById("overPanel").classList.remove("hidden");
+  }
+  // The end of the free level. The card names what the full game adds and offers
+  // no purchase, no sign-in and nothing locked inside the build.
+  function endDemo() {
+    openGameOver(false);
+    document.getElementById("overTitle").textContent = "THE MEDJAY GATE IS YOURS";
+    document.getElementById("overStats").innerHTML =
+      "<div style='margin:2px 0;font-size:12px'>The free level</div>" +
+      "You cleared the gate at <b>wave " + G.wave + "</b> with a score of <b>" + G.score + "</b>.<br>" +
+      "The full game carries on into <b>The Pyramid of Storms</b> and <b>The Drowned Court</b>, each with its own enemies and its own boss.<br>" +
+      "ANKH held: " + SAVE.coins;
+    document.getElementById("reviveBtn").style.display = "none";
   }
   function doRevive() {
     if (G.reviveUsed) return;
@@ -41738,8 +41763,8 @@ function initGame(root) {
     "  vec3 bl = vec3(0.0);",
     "  for (int i = 0; i < 8; i++){ float an = float(i) * 0.785398; vec2 o = vec2(cos(an), sin(an)) * px * 7.0; vec3 sm = texture2D(tD, uv + o).rgb + texture2D(tD, uv + o * 2.2).rgb; bl += max(sm * 0.5 - vec3(0.97), vec3(0.0)); }",
     "  col += bl * 0.10 * vec3(1.0, 0.86, 0.62);",
-    "  float L = lum(col); col = mix(vec3(L), col, 0.71); col = (col - 0.5) * 1.12 + 0.5; col *= vec3(1.03, 1.0, 0.95);",
-    INKWASH ? "  L = lum(col); vec3 wash = mix(vec3(0.035, 0.046, 0.049), vec3(0.96, 0.90, 0.77), smoothstep(0.055, 0.82, L)); col = mix(wash, col, mix(0.28, 0.69, uYard)); col -= line * mix(0.045, 0.022, uYard);" : "",
+    "  float L = lum(col); col = mix(vec3(L), col, 0.80); col = (col - 0.5) * 1.12 + 0.5; col *= vec3(1.03, 1.0, 0.95);",
+    INKWASH ? "  L = lum(col); vec3 wash = mix(vec3(0.035, 0.046, 0.049), vec3(0.94, 0.85, 0.66), smoothstep(0.055, 0.82, L)); col = mix(wash, col, mix(0.24, 0.66, uYard)); col -= line * mix(0.045, 0.022, uYard);" : "",
     "  if (uBloom > 0.0) col += texture2D(tB, vUv).rgb * uBloom;",
     INKWASH ? "  vec4 hero = texture2D(tD, vUv); float colorMask = 1.0 - smoothstep(0.025, 0.15, abs(hero.a - 0.42)); col = mix(col, hero.rgb, colorMask);" : "",
     "  gl_FragColor = vec4(col, 1.0);",
@@ -42133,7 +42158,7 @@ function initGame(root) {
         renderer.setRenderTarget(bloomRT);
         if (!G.qaNoRender) renderer.render(bloomScene, postCam);
       }
-      postMat.uniforms.uBloom.value = _bl ? 0.4 : 0;
+      postMat.uniforms.uBloom.value = _bl ? 0.18 : 0;
       renderer.setRenderTarget(null);
       if (!G.qaNoRender) renderer.render(postScene, postCam);
     } else {
@@ -42389,6 +42414,8 @@ function initGame(root) {
     // QA only: read or set the player's facing, so an arc test can place an enemy at a
     // known angle instead of guessing where she is pointing.
     qaYaw: function(a) { if (a !== void 0) player.yaw = +a; return +player.yaw.toFixed(3); },
+    // QA only: jump straight to a wave, so the end of the free level can be staged.
+    qaWave: function(w) { startWave(Math.max(1, w | 0)); return G.wave; },
     qaJiggle: function(on){ QSEC.on = !!on; PSEC.on = !!on; if(!on){QSEC.hip=QSEC.hipV=QSEC.ch=QSEC.chV=0;PSEC.hip=PSEC.hipV=PSEC.ch=PSEC.chV=0;} return QSEC.on; },
     get jigglePlayer(){ return { on:PSEC.on, hip:+PSEC.hip.toFixed(3), hipV:+PSEC.hipV.toFixed(3), ch:+PSEC.ch.toFixed(3), chV:+PSEC.chV.toFixed(3),
       flY: PSEC.flY===null?null:+PSEC.flY.toFixed(3), frY: PSEC.frY===null?null:+PSEC.frY.toFixed(3),
