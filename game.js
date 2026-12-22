@@ -37073,7 +37073,7 @@ function initGame(root) {
   var _techOffMag = (function(){ var m = /[?&]camoff=([0-9.]+)/.exec(location.search); return m ? +m[1] : 1.4; })();
   var _camQ = new URLSearchParams(location.search), _camFix = _camQ.has("camfix");
   var _camTune = _camFix ? (G.camTune = { cd: +(_camQ.get("cd") || 3.4), aim: +(_camQ.get("aim") || 0.3), pt: +(_camQ.get("pt") || 0.02) }) : null;
-  var camYaw = 0, camTechW = 0, camAimW = 0, camPitch = 0.19, camDist = 4.6, camFocus = new THREE.Vector3(0, 1.3, 0), camIdleT = 0, camTargetYaw = 0.6;
+  var camYaw = 0, camTechW = 0, camAimW = 0, camPitch = 0.24, camDist = 4.6, camFocus = new THREE.Vector3(0, 1.3, 0), camIdleT = 0, camTargetYaw = 0.6;
   var lockRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.55, 24), new THREE.MeshBasicMaterial({ color: 16758622, transparent: true, opacity: 0.85, depthWrite: false }));
   lockRing.rotation.x = -Math.PI / 2;
   lockRing.position.y = 0.03;
@@ -40846,11 +40846,10 @@ function initGame(root) {
     // The boss pull-back used to run to nearly twice the normal distance, which
     // shrank the player to a dot in a fight that already fills the screen.
     var _legacyCam = !!G.qaCamLegacy;
-    // Portrait phones hold a tall, narrow frame: at the old distance the heroine filled
-    // it and raiders arrived from off screen. The camera sits further back in
-    // portrait so the fight around her is visible, and the same rules still frame
-    // a landscape screen.
-    var _baseDist = INKWASH ? (portrait ? (_camTune ? _camTune.cd : 6.6) : 4.3) : (portrait ? (_camTune ? _camTune.cd : 6.9) : 5.2);
+    // Portrait phones hold a tall, narrow frame. The camera sits a little further back
+    // and looks down a little more than it used to, so the fight ahead of her is on
+    // screen instead of arriving from off screen, and she still reads clearly.
+    var _baseDist = INKWASH ? (portrait ? (_camTune ? _camTune.cd : 5.0) : 4.3) : (portrait ? (_camTune ? _camTune.cd : 5.4) : 5.2);
     var _pull = bossNear ? (_titan ? 5.2 : (portrait ? 3.8 : 4.6)) : 0;
     camDist = damp2(camDist, _legacyCam ? _baseDist + _pull : bossDistance(_baseDist, _pull, portrait ? 9.2 : 8.6), 4, dt);
     var fx = pp.x, fz = pp.z;
