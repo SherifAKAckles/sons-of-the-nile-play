@@ -35335,11 +35335,33 @@ function initGame(root) {
           continue;
         }
         if (wmode) continue;
-        if (mx < 105 && sat < 45) {
-          var k = 0.7 + 0.3 * (mx / 105);
-          a[i] = R * k;
-          a[i + 1] = G2 * k;
-          a[i + 2] = B * k;
+        // The gate's fighters are the m2m rig, and their atlas is a colour-swatch sheet:
+        // one block of black for the jacket, one of mid grey for the trousers and sleeves,
+        // one of silver for the tie. Read straight, that is a man in a suit, and that is what
+        // the gate showed. Every low-chroma swatch is remapped onto one desert palette by its
+        // own tone so the shading inside each garment survives: oxblood jacket, worn leather
+        // through the middle, sand linen at the pale end. Skin, gold, cyan and red swatches are
+        // left alone; the mesh, the rig and the fight code are untouched.
+        if (sat < 45) {
+          var t2 = Math.min(1, mx / 255);
+          var _r2, _g2, _b2;
+          if (t2 < 0.34) {
+            // the jacket: oxblood, not office black
+            _r2 = 148 + 18 * (t2 / 0.34);
+            _g2 = 56 + 18 * (t2 / 0.34);
+            _b2 = 44 + 14 * (t2 / 0.34);
+          } else if (t2 < 0.62) {
+            var q2 = (t2 - 0.34) / 0.28;
+            _r2 = 166 + 30 * q2;
+            _g2 = 74 + 44 * q2;
+            _b2 = 58 + 26 * q2;
+          } else {
+            var q3 = (t2 - 0.62) / 0.38;
+            _r2 = 196 + (234 - 196) * q3;
+            _g2 = 118 + (214 - 118) * q3;
+            _b2 = 84 + (172 - 84) * q3;
+          }
+          a[i] = _r2; a[i + 1] = _g2; a[i + 2] = _b2;
         }
       }
       cx.putImageData(d, 0, 0);
@@ -35356,8 +35378,14 @@ function initGame(root) {
     }
   }
   function m2mLam(m, key) {
-    if (key && typeof ZONE !== "undefined" && ZONE.cur === 0 && m && m.map) m = { map: linenMap(m.map, 9336400) };
-    else if (key && typeof ZONE !== "undefined" && ZONE.cur === 2 && m && m.map) m = { map: linenMap(m.map, 8022626, 1) };
+    // The gate's fighters are the m2m rig, and its body mesh does not report itself as
+    // skinned, so this pass used to be skipped for the whole body: the swatch sheet came
+    // through raw and the raiders wore its black suit, white collar and tie straight onto an
+    // Egyptian gate at dusk. The pass now runs whenever there is a map; only the material's
+    // own skinning flag follows `key`.
+    var _lin = typeof ZONE !== "undefined" && m && m.map;
+    if (_lin && ZONE.cur === 0) m = { map: linenMap(m.map, 9336400) };
+    else if (_lin && ZONE.cur === 2) m = { map: linenMap(m.map, 8022626, 1) };
     var nm = new THREE.MeshLambertMaterial({ skinning: !!key, map: key === HERO_KEY && m.map ? dyeHeroLinen(m.map) : (key === HEROINE_KEY && m.map ? brightenHerSkin(m.map) : m.map || null), color: 16777215, emissive: 16777215, emissiveMap: m.map || null, emissiveIntensity: 0.3 });
     return nm;
   }
