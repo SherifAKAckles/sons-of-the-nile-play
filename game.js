@@ -34288,6 +34288,10 @@ function initGame(root) {
       loadWatchdog = null;
     }
     MODELS_READY = true;
+    // The title panel is on screen before the arena can actually start, so a player who
+    // presses ENTER in that window gets a button that does nothing. This flag lets the page
+    // hold its gate until the game can really take the press.
+    try { window.__nileReady = true; } catch (_e) {}
     fetchZip("sfx").catch(function() {});
     loadM2M();
     var nf = makeFighter("hero");

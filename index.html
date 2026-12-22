@@ -17,6 +17,9 @@
     #intro.playing .shade,#intro.playing #tapBegin{display:none}
     #tapBegin{position:relative;z-index:2;margin-top:55vh;background:rgba(20,14,4,.85);color:#f3d98b;border:2px solid #c9a227;border-radius:999px;padding:16px 42px;font:inherit;font-size:22px;letter-spacing:.12em;cursor:pointer}
     #skipIntro{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:10px 22px;font:inherit;font-size:16px;cursor:pointer}
+    #prep{display:none;position:relative;z-index:2;margin-top:55vh;color:#f3d98b;font-size:18px;letter-spacing:.08em;opacity:.9;text-shadow:0 2px 8px #000}
+    #intro.loading #prep{display:block}
+    #intro.loading #tapBegin,#intro.loading #skipIntro{display:none}
     #watchIntro{position:fixed;z-index:9998;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));background:rgba(0,0,0,.45);color:#f3d98b;border:1px solid rgba(201,162,39,.7);border-radius:999px;padding:7px 14px;font-family:Georgia,serif;font-size:13px;cursor:pointer;display:none}
   </style>
 </head>
@@ -27,6 +30,7 @@
     <div class="shade"></div>
     <button id="tapBegin" type="button">&#9654;&nbsp; Tap to begin</button>
     <button id="skipIntro" type="button">Skip &#8250;</button>
+    <div id="prep">Preparing the arena&hellip;</div>
   </div>
   <button id="watchIntro" type="button">&#9654; Watch intro</button>
   <script type="module">
@@ -64,14 +68,41 @@
       if(watch.style.display!==want)watch.style.display=want;
     }
     new MutationObserver(syncWatch).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
-    function finishIntro(){try{localStorage.setItem(KEY,'1')}catch{}video.pause();intro.classList.add('gone');watch.style.display='none';startGame();setTimeout(()=>{intro.style.display='none';syncWatch();},700);}
+    // The gate used to close on a 700 ms timer while play.js and game.js were still
+    // loading, so a player who skipped and tapped straight away was tapping a screen with
+    // no title on it yet, and the tap went nowhere. It now waits until the title panel is
+    // really on screen and the game reports that it can start a run: the title appears a
+    // few seconds before the models finish loading, and ENTER does nothing in that window
+    // either. The 20 second ceiling means a slow or broken load can never trap a player
+    // behind the gate.
+    const gateStart=Date.now();
+    function titleReady(){
+      const t=document.getElementById('titlePanel');
+      const laidOut=!!(t&&!t.classList.contains('hidden')&&t.getBoundingClientRect().height>40);
+      const ready=!!window.__nileReady||(Date.now()-gateStart>20000);
+      return laidOut&&ready;
+    }
+    function revealWhenReady(){
+      if(!titleReady()){setTimeout(revealWhenReady,120);return;}
+      intro.classList.remove('loading');
+      intro.classList.add('gone');
+      setTimeout(()=>{intro.style.display='none';syncWatch();},600);
+    }
+    function finishIntro(){
+      try{localStorage.setItem(KEY,'1')}catch{}
+      video.pause();
+      watch.style.display='none';
+      intro.classList.add('loading');
+      startGame();
+      revealWhenReady();
+    }
     tap.addEventListener('click',()=>{intro.classList.add('playing');video.currentTime=0;video.play().catch(()=>intro.classList.remove('playing'));});
     skip.addEventListener('click',finishIntro);
     video.addEventListener('ended',finishIntro);
     video.addEventListener('error',finishIntro);
     watch.addEventListener('click',()=>{intro.style.display='flex';intro.classList.remove('gone','playing');watch.style.display='none';});
     let seen=false;try{seen=localStorage.getItem(KEY)==='1'}catch{}
-    if(seen&&!force){intro.style.display='none';watch.style.display='none';startGame();}
+    if(seen&&!force){intro.classList.add('loading');watch.style.display='none';startGame();revealWhenReady();}
     syncWatch();
   </script>
 </body>
