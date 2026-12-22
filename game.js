@@ -34666,7 +34666,7 @@ function initGame(root) {
           o.frustumCulled=false;
           return;
         }
-        var m = o.material, nm = new THREE.MeshLambertMaterial({ skinning: !!o.isSkinnedMesh, map: key === HEROINE_KEY && m.map ? brightenHerSkin(m.map) : m.map || null, color: 16777215, emissive: 16777215, emissiveMap: m.map || null, emissiveIntensity: key === "hy_pyramid" ? 0.1 : (key === HERO_KEY ? .30 : 0.28) });
+        var m = o.material, nm = new THREE.MeshLambertMaterial({ skinning: !!o.isSkinnedMesh, map: key === HEROINE_KEY && m.map ? brightenHerSkin(m.map) : m.map || null, color: key === HERO_KEY ? 0xc9c9c9 : 16777215, emissive: 16777215, emissiveMap: m.map || null, emissiveIntensity: key === "hy_pyramid" ? 0.1 : (key === HERO_KEY ? 0 : 0.28) });
         if (!m.map && m.color) {
           nm.color.copy(m.color);
           if (key === HERO_KEY) {
