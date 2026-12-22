@@ -38343,6 +38343,13 @@ function initGame(root) {
     else if (air.ready && player.speedN > 0.06) poseLocomotion(player.f, clamp2(player.speedN, 0, 1), dt);
     const kh = player.f.khopesh;
     if (kh) kh.visible = !technique && !isBowMode() && !player.f.wpObj;
+    // Her spear is a mesh inside her own model, not a weapon object, so the line above
+    // never reached it: she stood there drawing the bow with the spear still in her fist.
+    // Stow it whenever the bow is in hand; the hero has no such mesh and is unaffected.
+    if (player.f.hyHolder) {
+      const spearMesh = player.f.hyHolder.getObjectByName("Spear");
+      if (spearMesh) spearMesh.visible = !technique && !isBowMode();
+    }
     if (player.f.wpObj) {
       player.f.wpObj.visible = !technique;
       if (player.f.wpObj.userData.p2) player.f.wpObj.userData.p2.visible = !technique;
@@ -42908,7 +42915,7 @@ function initGame(root) {
       for (var i = 0; i < 25; i++) academy.hit(id);
       return academy.equip(id);
     },
-    get aim() { return { draw: +bowDraw.toFixed(2), lock: !!aimLock, proj: [ +aimProjected.x.toFixed(2), +aimProjected.y.toFixed(2), +aimProjected.z.toFixed(2) ], cursor: [ aimCursor.style.left, aimCursor.style.top ], screen: [ +aimScreen.x.toFixed(2), +aimScreen.y.toFixed(2) ], target: arrowTargetDbg ? [ +arrowTargetDbg.x.toFixed(2), +arrowTargetDbg.y.toFixed(2), +arrowTargetDbg.z.toFixed(2) ] : null, archery: archery.debug ? archery.debug() : null }; },
+    get aim() { return { draw: +bowDraw.toFixed(2), lock: !!aimLock, proj: [ +aimProjected.x.toFixed(2), +aimProjected.y.toFixed(2), +aimProjected.z.toFixed(2) ], cursor: [ aimCursor.style.left, aimCursor.style.top ], screen: [ +aimScreen.x.toFixed(2), +aimScreen.y.toFixed(2) ], target: arrowTargetDbg ? [ +arrowTargetDbg.x.toFixed(2), +arrowTargetDbg.y.toFixed(2), +arrowTargetDbg.z.toFixed(2) ] : null, archery: archery.debug ? archery.debug() : null, archeryClean: function(on){ return archery.clean ? archery.clean(on) : null; } }; },
     get cam() { return { pos: camera.position.toArray().map(function(v){return +v.toFixed(4);}), fov: +camera.fov.toFixed(3),
       focus: [ +camFocus.x.toFixed(4), +camFocus.y.toFixed(4), +camFocus.z.toFixed(4) ],
       aimW: +camAimW.toFixed(4), techW: +camTechW.toFixed(4), yaw: +camYaw.toFixed(4), pitch: +camPitch.toFixed(4), dist: +camDist.toFixed(4) }; },
