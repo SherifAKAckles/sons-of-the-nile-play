@@ -35324,13 +35324,17 @@ function initGame(root) {
         if (mn > 150 && sat < 38) {
           var kw = 0.62 + 0.38 * (mn / 255);
           if (wmode) {
-            a[i] = 128 * kw;
-            a[i + 1] = 112 * kw;
-            a[i + 2] = 104 * kw;
+            a[i] = 70 * kw;
+            a[i + 1] = 56 * kw;
+            a[i + 2] = 50 * kw;
           } else {
-            a[i] = 196 * kw;
-            a[i + 1] = 172 * kw;
-            a[i + 2] = 124 * kw;
+            // The pale swatches are the head and the small cloth patches. At full size they
+            // read as a pale scalp and pale underwear on a mid maroon body, which is a
+            // mannequin. They become deep brown skin now, inside the same dark band as the
+            // cloth, so nothing on the body is bright.
+            a[i] = 88 * kw;
+            a[i + 1] = 62 * kw;
+            a[i + 2] = 46 * kw;
           }
           continue;
         }
@@ -35342,25 +35346,21 @@ function initGame(root) {
         // own tone so the shading inside each garment survives: oxblood jacket, worn leather
         // through the middle, sand linen at the pale end. Skin, gold, cyan and red swatches are
         // left alone; the mesh, the rig and the fight code are untouched.
-        if (sat < 45) {
+        // A few swatches are green rather than grey, and one of them lands on a raider's
+        // head: a green head among dark figures reads as a glitch, so the greens that are
+        // cloth go into the same dark band.
+        var _rr = a[i], _gr = a[i + 1], _br = a[i + 2];
+        var _green = _gr > _rr + 18 && _gr > _br + 8;
+        if (sat < 45 || _green) {
           var t2 = Math.min(1, mx / 255);
-          var _r2, _g2, _b2;
-          if (t2 < 0.34) {
-            // the jacket: oxblood, not office black
-            _r2 = 148 + 18 * (t2 / 0.34);
-            _g2 = 56 + 18 * (t2 / 0.34);
-            _b2 = 44 + 14 * (t2 / 0.34);
-          } else if (t2 < 0.62) {
-            var q2 = (t2 - 0.34) / 0.28;
-            _r2 = 166 + 30 * q2;
-            _g2 = 74 + 44 * q2;
-            _b2 = 58 + 26 * q2;
-          } else {
-            var q3 = (t2 - 0.62) / 0.38;
-            _r2 = 196 + (234 - 196) * q3;
-            _g2 = 118 + (214 - 118) * q3;
-            _b2 = 84 + (172 - 84) * q3;
-          }
+          // Raiders at dusk should read as shadowed figures, not as bodies. The whole
+          // low-chroma range is compressed into one narrow dark band - deep oxblood cloth
+          // with a little worn leather at the top of it - so no swatch on the figure is
+          // bright. The blade, the gold and the hero's own skin are outside this range and
+          // keep their colour.
+          var _r2 = 44 + 34 * t2;
+          var _g2 = 26 + 20 * t2;
+          var _b2 = 22 + 16 * t2;
           a[i] = _r2; a[i + 1] = _g2; a[i + 2] = _b2;
         }
       }
@@ -35377,13 +35377,15 @@ function initGame(root) {
       return map;
     }
   }
-  function m2mLam(m, key) {
+  function m2mLam(m, key, noDye) {
     // The gate's fighters are the m2m rig, and its body mesh does not report itself as
     // skinned, so this pass used to be skipped for the whole body: the swatch sheet came
     // through raw and the raiders wore its black suit, white collar and tie straight onto an
     // Egyptian gate at dusk. The pass now runs whenever there is a map; only the material's
     // own skinning flag follows `key`.
-    var _lin = typeof ZONE !== "undefined" && m && m.map;
+    // A carried blade is the one thing on a raider that should stay bright: it is the read
+    // that says a fighter is armed, and it is what catches the light at dusk.
+    var _lin = !noDye && typeof ZONE !== "undefined" && m && m.map;
     if (_lin && ZONE.cur === 0) m = { map: linenMap(m.map, 9336400) };
     else if (_lin && ZONE.cur === 2) m = { map: linenMap(m.map, 8022626, 1) };
     var nm = new THREE.MeshLambertMaterial({ skinning: !!key, map: key === HERO_KEY && m.map ? dyeHeroLinen(m.map) : (key === HEROINE_KEY && m.map ? brightenHerSkin(m.map) : m.map || null), color: 16777215, emissive: 16777215, emissiveMap: m.map || null, emissiveIntensity: 0.3 });
@@ -35400,7 +35402,7 @@ function initGame(root) {
     root2.traverse(function(o) {
       if (o.isMesh) {
         var m = o.material;
-        o.material = m2mLam(m, o.isSkinnedMesh);
+        o.material = m2mLam(m, o.isSkinnedMesh, /sword|blade|weapon|dagger|spear|shaft/i.test(o.name || ""));
         o.frustumCulled = false;
       }
     });
