@@ -38467,7 +38467,11 @@ function initGame(root) {
     }
     // The tier's damage rides on the enemy's own copy of its config, so every
     // damage site keeps reading e.cfg.dmg and the shared table stays untouched.
-    var eCfg = Object.assign({}, cfg, { dmg: dmgFor(cfg.dmg, SAVE.difficulty) });
+    // Wave 1 is the lesson, not the fight: a first-timer still learning the stick
+    // must not bleed out while standing still. Damage eases in over the first two
+    // waves and reaches the tuned value at wave 3.
+    var _waveDmg = dmgFor(cfg.dmg, SAVE.difficulty) * (G.wave <= 1 ? 0.5 : G.wave === 2 ? 0.8 : 1);
+    var eCfg = Object.assign({}, cfg, { dmg: _waveDmg });
     var e = {
       f,
       kind,
@@ -40842,9 +40846,13 @@ function initGame(root) {
     // The boss pull-back used to run to nearly twice the normal distance, which
     // shrank the player to a dot in a fight that already fills the screen.
     var _legacyCam = !!G.qaCamLegacy;
-    var _baseDist = INKWASH ? (portrait ? (_camTune ? _camTune.cd : 4.8) : 4.3) : (portrait ? (_camTune ? _camTune.cd : 5.4) : 5.2);
+    // Portrait phones hold a tall, narrow frame: at the old distance the heroine filled
+    // it and raiders arrived from off screen. The camera sits further back in
+    // portrait so the fight around her is visible, and the same rules still frame
+    // a landscape screen.
+    var _baseDist = INKWASH ? (portrait ? (_camTune ? _camTune.cd : 6.6) : 4.3) : (portrait ? (_camTune ? _camTune.cd : 6.9) : 5.2);
     var _pull = bossNear ? (_titan ? 5.2 : (portrait ? 3.8 : 4.6)) : 0;
-    camDist = damp2(camDist, _legacyCam ? _baseDist + _pull : bossDistance(_baseDist, _pull, portrait ? 7.4 : 8.6), 4, dt);
+    camDist = damp2(camDist, _legacyCam ? _baseDist + _pull : bossDistance(_baseDist, _pull, portrait ? 9.2 : 8.6), 4, dt);
     var fx = pp.x, fz = pp.z;
     var tgt = cameraLockTarget(pp);
     G.camLock = tgt;
