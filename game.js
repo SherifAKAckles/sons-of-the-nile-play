@@ -41060,6 +41060,17 @@ function initGame(root) {
     // fighter's screen position moves from 0.43 to 0.49 of the frame, the arena still
     // fills the top edge, and the field of view is untouched, so no attacker is lost.
     camera.lookAt(camFocus.x, camFocus.y - (portrait ? (_camTune ? _camTune.aim : 0.35) : 0), camFocus.z);
+    // Title framing. On a phone the title card covers the middle of the screen, so the
+    // fighter stood behind it and the one screen every buyer sees first showed a wall and
+    // a panel. On the title only, the shot is set explicitly: close, at chest height, aimed
+    // below the feet so the whole figure sits in the top third above the card. Gameplay
+    // framing is untouched.
+    if (G.state === "title" && !yard.active) {
+      var _tp = player.f && player.f.group ? player.f.group.position : null;
+      var _tx = _tp ? _tp.x : 0, _tz = _tp ? _tp.z : 0;
+      camera.position.set(_tx + (portrait ? 0.30 : 0), 1.20, _tz + (portrait ? 3.55 : 4.1));
+      camera.lookAt(_tx, 0.18, _tz);
+    }
     fillLight.position.copy(camera.position);
     sunLight.target.position.set(camFocus.x, 0, camFocus.z);
     sunLight.position.copy(sunLight.target.position).add(SUN_OFF);
