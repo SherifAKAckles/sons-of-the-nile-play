@@ -23,6 +23,10 @@ function fail(error) {
 // handed on to the game for the same reason: without it the browser would keep the
 // previous game.js for up to ten minutes after a deployment.
 const STAMP = new URL(import.meta.url).search;
+// The stamp is the only thing that makes a deploy serve fresh files. Hand it to the game so
+// the corner badge can quote the build that is actually running instead of a string someone
+// typed months ago.
+window.__nileStamp = STAMP.replace(/^\?v=/, "") || "dev";
 
 import('./game.js' + STAMP).then(function (mod) {
   try {
