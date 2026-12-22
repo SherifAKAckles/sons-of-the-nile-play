@@ -35039,7 +35039,9 @@ function initGame(root) {
     } catch (_g) {
     }
   }
-  var GEAR_COL = [9067051, 13208122, 14211296, 15909424, 5978762];
+  // v324-gear: gear colours capped so that, lit by the arena sun (about 1.85), no channel
+  // lands above about 200. Tier 2 used to be 0xd8d8e0, which clipped to flat white.
+  var GEAR_COL = [5256729, 6439964, 5397094, 6570010, 3680592];
   function heroGearSig() {
     return (SAVE.armor.helm || 0) + "," + (SAVE.armor.chest || 0) + "," + (SAVE.armor.bracers || 0);
   }
@@ -35071,7 +35073,9 @@ function initGame(root) {
       f.gearObjs.push(mesh);
     }
     function mat(t) {
-      return lam(GEAR_COL[t]);
+      // v324-gear: the gear's own material, lit like his skin instead of the ink-wash shader,
+      // with emissive pinned to zero so it cannot glow.
+      return new THREE.MeshLambertMaterial({ color: GEAR_COL[t], emissive: 0x000000, emissiveIntensity: 0 });
     }
     var th = tier(SAVE.armor.helm || 0), tc = tier(SAVE.armor.chest || 0), tb = tier(SAVE.armor.bracers || 0);
     if (th >= 0) {
