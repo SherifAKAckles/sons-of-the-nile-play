@@ -37393,6 +37393,17 @@ function initGame(root) {
   function arenaTechReady() {
     return !technique && techniqueCooldown <= 0 && !!equippedMove();
   }
+  // The arena kept the training yard's "MOVE" label on this button, so a phone showed a
+  // control called MOVE that actually threw the equipped technique. Name it for what it
+  // fires; the yard keeps its own label, where the same button really is a drill picker.
+  const TECH_BTN_LABEL = { roundhouse: "KICK", spinning: "SPIN", cross: "PUNCH", knee: "FLY" };
+  function refreshTechniqueButton() {
+    const el = document.getElementById("btnTechnique");
+    if (!el) return;
+    if (yard.active) { el.textContent = "Technique"; return; }
+    const move = equippedMove();
+    el.textContent = move ? (TECH_BTN_LABEL[move.id] || "TECH") : "TECH";
+  }
   // A first run has no technique equipped: the yard is where you earn the rest, but the
   // opening toast already promises a finisher ("Tap Slash 4x"), so a stranger should be
   // able to throw one before he has earned anything. This is a starting loadout, not XP:
@@ -40713,6 +40724,7 @@ function initGame(root) {
   function startRun() {
     resetOrbit();
     if (!MODELS_READY) return;
+    refreshTechniqueButton();
     store.set("checkpoint",null);
     G.runKey = "";
     G.boardRunId = "";
@@ -41545,7 +41557,7 @@ function initGame(root) {
     practiceFrame = null;
     delete ROOT.dataset.yard;
     document.getElementById("btnSlash").firstChild.textContent = "SLASH";
-    document.getElementById("btnTechnique").textContent = "MOVE";
+    refreshTechniqueButton();
     DESERT_DRESS.forEach(o => o.visible = true);
     yardUI.hidden = true;
     ROOT.classList.remove("training-active");
