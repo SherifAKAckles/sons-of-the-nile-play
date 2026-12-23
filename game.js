@@ -31786,6 +31786,8 @@ function initGame(root) {
       voice: voice,
       mix: busLevels,
       attachMusic: attachMusic,
+      suspend: function() { if (ctx && ctx.state === "running") ctx.suspend(); },
+      resume: function() { if (ctx && ctx.state === "suspended" && !document.hidden) ctx.resume(); },
       cast: function() {
         if (!ctx || dedup("cast")) return;
         var t = ctx.currentTime;
@@ -35740,7 +35742,9 @@ function initGame(root) {
     } else if (isBowMode() && air.ready && player.dashT <= 0 && player.hurtT <= .15 && !player.blocking) {
       // Bow locomotion: the stride has to keep up with the body, or the feet
       // skate under a walk that plays at its authored speed.
-      if (bowShot || sp <= .08) rigPlay(R, "Idle_Stand", .10, false, 1);
+      // Drawing must not freeze the legs: locomotion wins while moving, and
+      // archery.pose() IKs the arms/bow over the stride afterwards.
+      if (sp <= .08) rigPlay(R, "Idle_Stand", .10, false, 1);
       else if (sp > .55 && R.actions.Sprint) rigPlay(R, "Sprint", .12, false, clamp2(sp, .8, 1.5));
       else rigPlay(R, "Walk", .12, false, clamp2(sp * 2.2, .6, 1.5));
     } else if (authoredFlip) {
@@ -42505,6 +42509,27 @@ function initGame(root) {
       }
     }
     load();
+    // Leaving the tab/app silences the track; returning resumes it only if
+    // it was playing (never start music the player had not already heard).
+    var wasPlaying = false;
+    function pauseForLeave() {
+      if (el && !el.paused) { wasPlaying = true; el.pause(); }
+      if (Snd.suspend) Snd.suspend();
+    }
+    function resumeOnReturn() {
+      if (Snd.resume) Snd.resume();
+      if (wasPlaying && el && el.paused && !document.hidden) {
+        wasPlaying = false;
+        var p = el.play();
+        if (p && p.catch) p.catch(function() { pending = true; });
+      }
+    }
+    document.addEventListener("visibilitychange", function() {
+      if (document.hidden) pauseForLeave(); else resumeOnReturn();
+    });
+    window.addEventListener("blur", pauseForLeave);
+    window.addEventListener("focus", resumeOnReturn);
+    window.addEventListener("pagehide", pauseForLeave);
     return {
       kick: function() {
         if (started) return;
