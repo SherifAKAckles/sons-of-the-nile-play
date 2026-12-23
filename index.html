@@ -53,7 +53,7 @@
       const load=(v)=>import('./play.js'+(v?'?v='+encodeURIComponent(v):''));
       fetch('./version.json',{cache:'no-store'})
         .then((r)=>(r.ok?r.json():null))
-        .then((j)=>load(j&&j.v))
+        .then((j)=>{ window.__buildVersion=(j&&j.v)||null; load(j&&j.v); })
         .catch(()=>load(null));
     }
     // Watch intro is a title-screen replay button only: it must never sit over

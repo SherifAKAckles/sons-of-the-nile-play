@@ -35105,9 +35105,12 @@ function initGame(root) {
     }
     if (tb >= 0) {
       ["lowerarm_l", "lowerarm_r"].forEach(function(bn, i) {
+        // v326-title: the bone's local +Y runs elbow to wrist (0.256 m on this rig), so the
+        // bracer sits at 0.20 along it, straddling the wrist. It used to be offset 0.16 m
+        // along local X, which is across the arm, so it hung in the air below the elbow.
         var br = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.14, 10), mat(tb));
-        br.rotation.z = Math.PI / 2;
-        att(bn, br, i ? -0.16 : 0.16, 0, 0, 1);
+        br.rotation.z = 0;
+        att(bn, br, 0, 0.20, 0, 1);
       });
     }
   }
@@ -41313,7 +41316,7 @@ function initGame(root) {
     // "Board" read as other people's scores to a solo player, and an empty board
     // printed "no run yet" as if it were a thing to look at. It is his own best on
     // this mode and trial, so it says so, and says nothing at all until he has one.
-    if (_bd.length) _line += "<br>Best run: <b>" + _bd[0].s + " pts, wave " + _bd[0].w + "</b>";
+    if (_bd.length) _line += "<br>Best this trial: <b>" + _bd[0].s + " pts, wave " + _bd[0].w + "</b>";
     document.getElementById("pickLine").innerHTML = _line;
     document.getElementById("startBtn").textContent = activeModeId() === "longnight" ? "BEGIN THE LONG NIGHT" : "ENTER THE ARENA";
   }
@@ -41338,6 +41341,15 @@ function initGame(root) {
   document.getElementById("yardLink").onclick=()=>{ hideAllPanels(); goTrain(); };
   titleCard.querySelector(".tagline").outerHTML='<div id="journey" aria-live="polite"></div>';
   titleCard.querySelector("h1").innerHTML='Sons <i>of the</i> Nile';
+  // v326-title: the build the player is actually running, read from version.json so it can
+  // never drift from the stamp. Quiet, bottom-right of the card, absolutely positioned so
+  // nothing else on the panel moves.
+  (function(){
+    var tag=document.createElement("div");
+    tag.id="buildTag";
+    tag.textContent=window.__buildVersion||window.__nileStamp||"dev";
+    titleCard.appendChild(tag);
+  })();
   titleCard.querySelector("h1").insertAdjacentHTML("beforebegin",'<div class="riverMark"><svg viewBox="0 0 98 22" width="90" height="22" aria-hidden="true"><circle cx="49" cy="9" r="8" fill="currentColor"/><path d="M0 3L36 8M7 9L38 13M15 15L42 18M98 3L62 8M91 9L60 13M83 15L56 18" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>');
   document.getElementById("chestBtn").parentElement.insertAdjacentHTML("afterend",'<div id="walletHint"></div>');
   function refreshTitle() {
@@ -41349,7 +41361,7 @@ function initGame(root) {
       resume.textContent="Continue · Wave "+cp.wave;
       document.getElementById("startBtn").textContent="New run";
     }
-    document.getElementById("journey").textContent=SAVE.coins+" Ankh   ·   Best wave "+SAVE.deepest+"   ·   "+SAVE.bestScore+" pts   ·   "+academy.snapshot().xp+" XP";
+    document.getElementById("journey").textContent=SAVE.coins+" Ankh   ·   Deepest wave "+SAVE.deepest+"   ·   "+SAVE.bestScore+" pts   ·   "+academy.snapshot().xp+" XP";
     const starter=Object.values(SAVE.armor).some(v=>v===0);
     document.getElementById("walletHint").textContent=(starter?"Shop → Armor  ·  First level costs 25 Ankh":"Shop → Armor  ·  Upgrade your gear")+"  /  "+store.status();
 

@@ -10,8 +10,12 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 #nile #titlePanel .card h1 { margin: 0 0 .4rem; max-width: 10ch; color: #f5e4c0; font-weight: 500; line-height: .97; font-size: clamp(30px, 5.2vw, 64px); -webkit-text-stroke: 0; letter-spacing: -.045em; text-shadow: none; }
 #nile #titlePanel .card p:nth-of-type(1), #nile #titlePanel .card p:nth-of-type(2) { display: block; opacity: 1; font-size: 14px; line-height: 1.4; margin: .6rem 0; color: #f0e0bc; }
 #nile #titlePanel .card .row { justify-content: flex-start; gap: .45rem; flex-wrap: wrap; }
-#nile #titlePanel #startBtn { animation: none; color: #251f15; background: #e7c682; border: 1px solid #f3d99b; box-shadow: none; font-size: 16px; padding: 10px 15px; min-height: 42px; }
-#nile #titlePanel #startBtn:hover { background: #f9dfa0; }
+/* v326-title: the gold treatment belongs to the primary action. With a checkpoint showing,
+   Continue is the primary and "New run" is a secondary beside it, so it takes the same cream
+   text and gold underline as every other secondary on this panel. */
+#nile #titlePanel #playRow #resumeWave[hidden]+#startBtn { animation: none; color: #251f15; background: #e7c682; border: 1px solid #f3d99b; box-shadow: none; font-size: 16px; padding: 10px 15px; min-height: 42px; }
+#nile #titlePanel #playRow #resumeWave[hidden]+#startBtn:hover { background: #f9dfa0; }
+#nile #titlePanel .card #buildTag { position: absolute; right: 9px; bottom: 7px; font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; color: #ded6bd; opacity: .85; pointer-events: none; }
 #nile #titlePanel #fpsBtn { display: none; }
 #nile #topbar { background: linear-gradient(180deg,#151b17e8,#151b1780 78%, transparent); }
 #nile #hpwrap { border-radius: 0; }
