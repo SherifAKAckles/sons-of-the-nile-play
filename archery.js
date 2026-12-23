@@ -110,15 +110,57 @@ export function createArchery(T, scene) {
   const eye = new T.Vector3(), socket = new T.Vector3(), launch = new T.Vector3(), last = new T.Vector3();
   const vector = new T.Vector3(), velocity = new T.Vector3(), up = new T.Vector3(0,1,0);
   const aimBasis = new T.Matrix4(), gripUp = new T.Vector3();
+  const handBasis = new T.Matrix4(), handTurn = new T.Quaternion(), handRollQ = new T.Quaternion(), handInverse = new T.Quaternion();
+  const handY = new T.Vector3(), handZ = new T.Vector3(), handX = new T.Vector3(), wristTarget = new T.Vector3();
+  // The bow used to be pinned at the wrist joint: the stave grew out of the
+  // forearm and the hand hung open beside it. The grip now rides in the palm -
+  // the wrist is IK'd a palm's depth behind the grip and the hand is turned
+  // onto the shot line, so the stave sits in the fist instead of at the joint.
+  const PALM_DEPTH = .062;   // wrist joint -> palm centre, along the shot line
+  const PALM_DROP = -.014;   // the grip sits a little low in the palm
+  const HAND_ROLL = 0;       // degrees, rolled about the shot line
   const solve = createLimbIK(T);
-  let age=0, lodged=0, live=false;
+  let age=0, lodged=0, live=false, CLEAN=false;
+  // Two rigs hold this bow: the hero's, whose bones are named upperarm_l/hand_l,
+  // and the heroine's, which is a Mixamo skeleton (mixamorigLeftArm/LeftHand). The
+  // old lookup only knew the hero's names, so on her the IK silently did nothing and
+  // the bow hung where the arm happened to be. Resolve either naming.
+  const BONES = {
+    l: { arm: ['upperarm_l','mixamorigLeftArm'], fore: ['lowerarm_l','mixamorigLeftForeArm'], hand: ['hand_l','mixamorigLeftHand'] },
+    r: { arm: ['upperarm_r','mixamorigRightArm'], fore: ['lowerarm_r','mixamorigRightForeArm'], hand: ['hand_r','mixamorigRightHand'] },
+  };
+  function boneOf(holder, side, part) {
+    const names = (BONES[side] || {})[part] || [];
+    for (let i=0;i<names.length;i++) { const b = holder.getObjectByName(names[i]); if (b) return b; }
+    return null;
+  }
   function placeHand(holder, side, desired, poleOffset) {
-    const arm=holder.getObjectByName('upperarm_'+side), fore=holder.getObjectByName('lowerarm_'+side), wrist=holder.getObjectByName('hand_'+side);
+    const arm=boneOf(holder,side,'arm'), fore=boneOf(holder,side,'fore'), wrist=boneOf(holder,side,'hand');
     if (!arm || !fore || !wrist) return false;
     pole.copy(right).multiplyScalar(poleOffset);
     pole.y=-.65;
     solve(arm,fore,wrist,desired,pole);
     wrist.getWorldPosition(hand);
+    return true;
+  }
+  // Turn the hand bone onto the grip: its own axis runs down the shot line and
+  // its up axis follows the bow, so the palm wraps the riser instead of hanging
+  // open. Rolled about the shot line by HAND_ROLL for the last few degrees.
+  function seatHand(wrist, yDir, zHint) {
+    if (!wrist) return false;
+    handY.copy(yDir).normalize();
+    handZ.copy(zHint).addScaledVector(handY, -zHint.dot(handY));
+    if (handZ.lengthSq() < 1e-6) { handZ.set(0,1,0).addScaledVector(handY, -handY.y); if (handZ.lengthSq() < 1e-6) handZ.set(1,0,0); }
+    handZ.normalize();
+    handX.crossVectors(handY, handZ).normalize();
+    handBasis.makeBasis(handX, handY, handZ);
+    handTurn.setFromRotationMatrix(handBasis);
+    if (HAND_ROLL) handTurn.multiply(handRollQ.setFromAxisAngle(handY, HAND_ROLL * Math.PI / 180));
+    if (wrist.parent) {
+      wrist.parent.getWorldQuaternion(handInverse).invert();
+      wrist.quaternion.copy(handInverse.multiply(handTurn));
+    } else wrist.quaternion.copy(handTurn);
+    wrist.updateWorldMatrix(true, true);
     return true;
   }
   function renderArrow(point, axis) {
@@ -139,9 +181,17 @@ export function createArchery(T, scene) {
         if (chest) chest.getWorldPosition(eye);
         else eye.copy(origin).addScaledVector(up,1.3);
       } else eye.copy(origin).addScaledVector(up,1.3);
-      socket.copy(eye).addScaledVector(forward,.40+.19*extension).addScaledVector(right,-.24+.07*extension);
-      socket.y += -.27+.29*Math.min(1,extension*3)+.19*extension;
-      if (holder && placeHand(holder,'l',socket,-1)) socket.copy(hand);
+      // The bow hand is anchored to the shoulder, not to the chest bone. The chest
+      // anchor was tuned on the hero and put the grip above the heroine's head: the
+      // same offsets are a hand's width higher on a shorter fighter. From the shoulder
+      // the grip lands in the same place on either rig.
+      socket.copy(eye);
+      if (holder) {
+        const shoulder = boneOf(holder,'l','arm');
+        if (shoulder) { shoulder.getWorldPosition(socket); socket.addScaledVector(up, .02); }
+      }
+      socket.addScaledVector(forward,.34+.16*extension).addScaledVector(right,-.06+.03*extension);
+      socket.y += -.10+.07*Math.min(1,extension*3)+.05*extension;
       shaftAxis.copy(forward);
       if (active && target && target.distanceToSquared(socket)>.04) {
         shaftAxis.copy(target).sub(socket).normalize();
@@ -149,6 +199,12 @@ export function createArchery(T, scene) {
         shaftAxis.normalize();
       }
       gripUp.crossVectors(right,shaftAxis).normalize();
+      // Wrist behind the grip, not at it: the palm, not the joint, takes the bow.
+      if (holder) {
+        wristTarget.copy(socket).addScaledVector(shaftAxis, -PALM_DEPTH);
+        wristTarget.y += PALM_DROP;
+        if (placeHand(holder,'l',wristTarget,-1)) seatHand(boneOf(holder,'l','hand'), shaftAxis, gripUp);
+      }
       aimBasis.makeBasis(vector.crossVectors(gripUp,shaftAxis).normalize(),gripUp,shaftAxis);
       rig.position.copy(socket);
       rig.quaternion.setFromRotationMatrix(aimBasis);
@@ -168,6 +224,9 @@ export function createArchery(T, scene) {
         if (draw > .15 && target) renderArc(arrow.position,target); else { arc.visible=false; mark.visible=false; }
       }
       else if (!live && lodged<=0) { arrow.visible=false; arc.visible=false; mark.visible=false; }
+      // QA only: hold the pose but drop the aiming furniture (dotted arc, landing ring,
+      // the arrow itself), so a screenshot shows the fighter and the bow and nothing else.
+      if (CLEAN) { arc.visible=false; mark.visible=false; arrow.visible=false; }
     },
     get ready() { return !live; },
     release(yaw,target) {
@@ -203,6 +262,7 @@ export function createArchery(T, scene) {
       }
       renderArrow(goal,vector);
     },
+    clean(on) { CLEAN = !!on; return CLEAN; },
     // Measurement only: what the sight line is doing this frame.
     debug() { return { arcVisible: arc.visible, dots: arcGeometry.drawRange.count,
       markVisible: mark.visible, mark: mark.position.toArray().map(function(v) { return +v.toFixed(2); }),
