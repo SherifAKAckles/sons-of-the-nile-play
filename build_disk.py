@@ -141,7 +141,15 @@ def strip_qa(src):
     return src, n
 
 PAID_BUILD = os.environ.get("PAID", "0") == "1"
-STAMP = os.environ.get("STAMP", "v318-diskship")
+def _default_stamp():
+    for base in (SRC, os.path.dirname(os.path.abspath(__file__))):
+        try:
+            with open(os.path.join(base, "version.json"), encoding="utf-8") as f:
+                return json.load(f)["v"]
+        except Exception:
+            pass
+    return "dev"
+STAMP = os.environ.get("STAMP") or _default_stamp()
 STRIP_QA = os.environ.get("STRIP", "0") == "1"
 
 def build_bundle():
@@ -176,7 +184,7 @@ def build_bundle():
     return js
 
 def patch_assets(js):
-    """Point the two fetch sites at the inlined asset map when it is present."""
+    """Point the fetch sites at the inlined asset map when it is present."""
     old = 'fetch("./a/" + which + ".zip?v=" + encodeURIComponent("v304-hervoice"))'
     new = 'fetch((window.__NILE_ASSETS && window.__NILE_ASSETS[which + ".zip"]) || ("./a/" + which + ".zip?v=" + encodeURIComponent("v304-hervoice")))'
     assert old in js
@@ -186,6 +194,12 @@ def patch_assets(js):
     assert old2 in js
     js = js.replace(old2, new2, 1)
     # The guardian is loaded straight through GLTFLoader, which fetches its own URL.
+    # Heroine recordings: fetch(HEROINE_SFX[nm]) must hit the inlined map on file://,
+    # keyed by basename (heroine-effort.mp3 etc.), or her voice falls back to synth.
+    old4 = 'fetch(HEROINE_SFX[nm])'
+    new4 = 'fetch((window.__NILE_ASSETS && window.__NILE_ASSETS[HEROINE_SFX[nm].split("/").pop()]) || HEROINE_SFX[nm])'
+    assert old4 in js
+    js = js.replace(old4, new4, 1)
     old3 = 'loader.load("./a/guardian-v31.glb", function(model) {'
     new3 = 'loader.load((window.__NILE_ASSETS && window.__NILE_ASSETS["guardian-v31.glb"]) || "./a/guardian-v31.glb", function(model) {'
     assert old3 in js
@@ -237,12 +251,14 @@ def main():
   const intro=document.getElementById('intro'),video=document.getElementById('introVideo');
   const tap=document.getElementById('tapBegin'),skip=document.getElementById('skipIntro'),watch=document.getElementById('watchIntro');
   const force=new URLSearchParams(location.search).has('intro');
-  const gateStart=Date.now();
+  let gateStart=Date.now();
   function titleReady(){
+    if(Date.now()-gateStart>20000)return true;
+    const retry=document.getElementById('loadRetryBtn');
+    if(retry && !retry.classList.contains('hidden'))return true;
     const t=document.getElementById('titlePanel');
     const laidOut=!!(t && !t.classList.contains('hidden') && t.getBoundingClientRect().height>40);
-    const ready=!!window.__nileReady || (Date.now()-gateStart>20000);
-    return laidOut && ready;
+    return laidOut && !!window.__nileReady;
   }
   function revealWhenReady(){
     if(!titleReady()){setTimeout(revealWhenReady,120);return;}
@@ -251,6 +267,7 @@ def main():
     setTimeout(()=>{intro.style.display='none';},600);
   }
   function finishIntro(){
+    gateStart=Date.now();
     try{localStorage.setItem(KEY,'1')}catch(e){}
     try{video.pause()}catch(e){}
     watch.style.display='none';
@@ -263,7 +280,7 @@ def main():
   video.addEventListener('error',finishIntro);
   watch.addEventListener('click',()=>{intro.style.display='flex';intro.classList.remove('gone','playing');watch.style.display='none';});
   let seen=false;try{seen=localStorage.getItem(KEY)==='1'}catch(e){}
-  if(seen&&!force){intro.classList.add('loading');watch.style.display='none';revealWhenReady();}
+  if(seen&&!force){gateStart=Date.now();intro.classList.add('loading');watch.style.display='none';revealWhenReady();}
 </script>
 """
     html = re.sub(r'<script type="module">.*?</script>', tail, html, flags=re.S)
