@@ -75,12 +75,17 @@
     // few seconds before the models finish loading, and ENTER does nothing in that window
     // either. The 20 second ceiling means a slow or broken load can never trap a player
     // behind the gate.
-    const gateStart=Date.now();
+    let gateStart=Date.now();
     function titleReady(){
+      // The ceiling and any visible failure state release the gate on their own:
+      // if the game script or WebGL fails, the title may never lay out, and the
+      // player must still reach the error/RETRY controls instead of being trapped.
+      if(Date.now()-gateStart>20000)return true;
+      const retry=document.getElementById('loadRetryBtn');
+      if(retry&&!retry.classList.contains('hidden'))return true;
       const t=document.getElementById('titlePanel');
       const laidOut=!!(t&&!t.classList.contains('hidden')&&t.getBoundingClientRect().height>40);
-      const ready=!!window.__nileReady||(Date.now()-gateStart>20000);
-      return laidOut&&ready;
+      return laidOut&&!!window.__nileReady;
     }
     function revealWhenReady(){
       if(!titleReady()){setTimeout(revealWhenReady,120);return;}
@@ -89,6 +94,7 @@
       setTimeout(()=>{intro.style.display='none';syncWatch();},600);
     }
     function finishIntro(){
+      gateStart=Date.now();
       try{localStorage.setItem(KEY,'1')}catch{}
       video.pause();
       watch.style.display='none';
@@ -102,7 +108,7 @@
     video.addEventListener('error',finishIntro);
     watch.addEventListener('click',()=>{intro.style.display='flex';intro.classList.remove('gone','playing');watch.style.display='none';});
     let seen=false;try{seen=localStorage.getItem(KEY)==='1'}catch{}
-    if(seen&&!force){intro.classList.add('loading');watch.style.display='none';startGame();revealWhenReady();}
+    if(seen&&!force){gateStart=Date.now();intro.classList.add('loading');watch.style.display='none';startGame();revealWhenReady();}
     syncWatch();
   </script>
 </body>
