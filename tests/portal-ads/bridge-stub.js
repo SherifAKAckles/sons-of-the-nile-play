@@ -5,7 +5,7 @@
 // events, and rewarded ads reported through REWARDED_STATE_CHANGED. Test only; it is
 // never shipped.
 (function () {
-  // ?bridge=rewarded|closed|failed picks the outcome for this page load.
+  // ?bridge=rewarded|closed|failed|double picks the outcome for this page load.
   var q = (location.search.match(/[?&]bridge=([a-z]+)/) || [])[1];
   var outcome = q || window.__BRIDGE_OUTCOME || 'rewarded';
   var log = [];
@@ -58,7 +58,12 @@
         platform.isPaused = true;
         platEmit('pause_state_changed', true);
         setTimeout(function () {
-          if (outcome === 'rewarded') {
+          if (outcome === 'double') {
+            // A host that reports the same ad twice must still pay once.
+            setState('rewarded');
+            setState('rewarded');
+            setState('closed');
+          } else if (outcome === 'rewarded') {
             setState('rewarded');
             setState('closed');
           } else if (outcome === 'closed') {

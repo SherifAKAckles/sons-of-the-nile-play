@@ -5,7 +5,7 @@
 // keeps tests/ out of every archive. The outcome of an ad is set by the page before the
 // game boots, so one stub covers a completed ad, a no-fill and an early close.
 (function () {
-  // ?gpx=success|nofill|closed|error picks the outcome for this page load.
+  // ?gpx=success|nofill|closed|error|slow picks the outcome for this page load.
   var q = (location.search.match(/[?&]gpx=([a-z]+)/) || [])[1];
   var outcome = q || window.__GPX_OUTCOME || 'success';
   var log = [];
@@ -39,6 +39,11 @@
       reward: function () {
         log.push('reward:request');
         return new Promise(function (resolve) {
+          if (outcome === 'slow') {
+            // Resolves long after the tap, so a run can end while the ad is in flight.
+            setTimeout(function () { resolve({ success: true }); }, 6000);
+            return;
+          }
           setTimeout(function () {
             emit('pause');
             setTimeout(function () {

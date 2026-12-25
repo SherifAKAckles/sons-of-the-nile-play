@@ -8,6 +8,10 @@
 //   node tests/portal-ads/drive.mjs --edition stock   --scenario stock
 //   node tests/portal-ads/drive.mjs --edition playgama --scenario bridge
 //   node tests/portal-ads/drive.mjs --edition gamepix --scenario realsdk
+//   node tests/portal-ads/drive.mjs --edition gamepix --scenario abuse
+//   node tests/portal-ads/drive.mjs --edition gamepix --scenario slow
+//   node tests/portal-ads/drive.mjs --edition gamepix --scenario closed
+//   node tests/portal-ads/drive.mjs --edition playgama --scenario bridgedouble
 //
 // Screenshots go to /downloads/portal-ads-<scenario>-<n>.png.
 
@@ -390,8 +394,108 @@ async function scenarioRealSdk(cdp, report) {
   }
 }
 
+// The four paths that decide whether a player is paid twice or loses a run: a double
+// tap, a reward that lands after the run ended, an ad closed early, and a host that
+// reports the same ad twice.
+async function scenarioAbuse(cdp, report) {
+  const sdkLog = 'window.__GPX ? window.__GPX.log.filter(function(x){return x==="reward:request"}).length : -1';
+  await startRun(cdp);
+  await die(cdp);
+  await cdp.eval('(function(){var b=document.getElementById("portalAdBtn");b.click();b.click();return true})()');
+  await cdp.waitFor('window.__nile.state === "playing"', 40000, 'the revive');
+  await sleep(900);
+  report.checks.doubleTapRevive = {
+    hp: await cdp.eval(S.hp), maxHp: await cdp.eval(S.maxHp),
+    sdkRequests: await cdp.eval(sdkLog),
+    portal: await cdp.eval(S.portal)
+  };
+  await cdp.eval('window.__nile.qaOpenTemple(), true');
+  await cdp.waitFor('(function(){var p=document.getElementById("templePanel");return p&&!p.classList.contains("hidden")})()', 20000, 'the Temple');
+  await sleep(400);
+  const coins0 = await cdp.eval(S.coins);
+  await cdp.eval('(function(){var b=document.querySelector("[data-act=\'adAnkh\']");b.click();b.click();return true})()');
+  await sleep(3200);
+  const coins1 = await cdp.eval(S.coins);
+  report.checks.doubleTapAnkh = { gained: coins1 - coins0, coins: coins1, portal: await cdp.eval(S.portal) };
+  await cdp.eval('document.querySelector("[data-act=\'adAnkh\']").click(), true');
+  await sleep(3200);
+  const coins2 = await cdp.eval(S.coins);
+  report.checks.thirdAd = { gained: coins2 - coins1, portal: await cdp.eval(S.portal) };
+  // The cap must survive closing and reopening the Temple...
+  await cdp.eval('document.getElementById("templeClose").click(), true');
+  await sleep(600);
+  await cdp.eval('window.__nile.qaOpenTemple(), true');
+  await sleep(900);
+  report.checks.capAfterTempleRoundTrip = { card: await cdp.eval(S.ankhCard), portal: await cdp.eval(S.portal) };
+  // ...the platform pausing and resuming the game...
+  await cdp.eval('window.__GPX.emit("pause"); window.__GPX.emit("resume"); true');
+  await sleep(900);
+  report.checks.capAfterPauseResume = { card: await cdp.eval(S.ankhCard), portal: await cdp.eval(S.portal) };
+  // ...and dying again, which is not a new run.
+  await cdp.eval('document.getElementById("templeClose").click(), true');
+  await sleep(500);
+  await die(cdp);
+  report.checks.capAfterSecondDeath = { adBtn: await cdp.eval(S.adBtn), portal: await cdp.eval(S.portal) };
+  // A new run is the one thing that does reset it.
+  await cdp.eval('document.getElementById("againBtn").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 20000, 'the new run');
+  await sleep(600);
+  report.checks.newRun = { portal: await cdp.eval(S.portal) };
+  await die(cdp);
+  report.checks.newRunOffer = { adBtn: await cdp.eval(S.adBtn) };
+  report.shots.push(await cdp.shot(scenario + '-1-new-run-offer'));
+}
+
+async function scenarioSlow(cdp, report) {
+  await startRun(cdp);
+  await die(cdp);
+  report.checks.offerOnDeath = await cdp.eval(S.adBtn);
+  await cdp.eval('document.getElementById("portalAdBtn").click(), true');
+  await sleep(400);
+  // The run ends while the ad is still in flight.
+  await cdp.eval('document.getElementById("againBtn").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 20000, 'the new run');
+  await sleep(7000);
+  report.checks.afterLateReward = {
+    state: await cdp.eval(S.state), wave: await cdp.eval(S.wave), hp: await cdp.eval(S.hp),
+    portal: await cdp.eval(S.portal)
+  };
+  await die(cdp);
+  report.checks.offerAfterLateReward = { adBtn: await cdp.eval(S.adBtn) };
+}
+
+async function scenarioClosed(cdp, report) {
+  await startRun(cdp);
+  await die(cdp);
+  await cdp.eval('document.getElementById("portalAdBtn").click(), true');
+  await cdp.waitFor('(function(){var t=document.getElementById("toast");return !!t&&t.textContent==="No ad available right now."&&Number(getComputedStyle(t).opacity)>0.5;})()', 20000, 'the message');
+  report.shots.push(await cdp.shot(scenario + '-1-early-close'));
+  await sleep(2000);
+  report.checks.afterEarlyClose = {
+    state: await cdp.eval(S.state), over: await cdp.eval(S.overVisible),
+    toast: await cdp.eval(S.toast), adBtn: await cdp.eval(S.adBtn), revive: await cdp.eval(S.reviveBtn),
+    portal: await cdp.eval(S.portal)
+  };
+  await cdp.eval('document.getElementById("againBtn").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 20000, 'a new run');
+  report.checks.recovered = { state: await cdp.eval(S.state), portal: await cdp.eval(S.portal) };
+}
+
+async function scenarioBridgeDouble(cdp, report) {
+  await startRun(cdp);
+  await die(cdp);
+  await cdp.eval('document.getElementById("portalAdBtn").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 40000, 'the revive');
+  await sleep(1200);
+  report.checks.afterDoubleReward = {
+    hp: await cdp.eval(S.hp), maxHp: await cdp.eval(S.maxHp),
+    portal: await cdp.eval(S.portal),
+    rewardedEvents: await cdp.eval('window.__BRIDGE.log.filter(function(x){return x.indexOf("rewarded_state:rewarded")===0}).length')
+  };
+}
+
 // ------------------------------------------------------------------------- runner
-const scenarios = { ladder: scenarioLadder, nofill: scenarioNoFill, stock: scenarioStock, bridge: scenarioBridge, realsdk: scenarioRealSdk };
+const scenarios = { ladder: scenarioLadder, nofill: scenarioNoFill, stock: scenarioStock, bridge: scenarioBridge, realsdk: scenarioRealSdk, abuse: scenarioAbuse, slow: scenarioSlow, closed: scenarioClosed, bridgedouble: scenarioBridgeDouble };
 const runScenario = scenarios[scenario];
 if (!runScenario) throw new Error('unknown scenario: ' + scenario);
 
@@ -412,7 +516,11 @@ try {
   ws = new WebSocket(target.webSocketDebuggerUrl);
   const cdp = new CDP(ws);
   await cdp.open();
-  const outcome = scenario === 'nofill' ? '&gpx=nofill' : '';
+  const outcome = scenario === 'nofill' ? '&gpx=nofill'
+    : scenario === 'closed' ? '&gpx=closed'
+    : scenario === 'slow' ? '&gpx=slow'
+    : scenario === 'bridgedouble' ? '&bridge=double'
+    : '';
   await boot(cdp, 'http://127.0.0.1:' + httpPort + '/index.html?qa=1' + outcome);
   await runScenario(cdp, report);
   report.pageErrors = cdp.errors.slice(0, 10);
