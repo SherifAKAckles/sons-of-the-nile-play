@@ -40112,7 +40112,7 @@ function initGame(root) {
       sunLight.intensity = B.si;
       rimLight.intensity = B.ri;
       if (!first && z === 0) setTimeout(function() {
-        banner("LEVEL 1: THE DESERT");
+        banner(CHAPTERS[0]);
       }, 900);
       try {
         applyRiteVisuals();
