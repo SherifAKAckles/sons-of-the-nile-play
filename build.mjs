@@ -21,14 +21,21 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 const EDITIONS = {
   stock: {
     stamp: '',
+    // The free build stops at the Medjay Gate. This is what itch and the Pages link
+    // serve, and an ads change must never open the campaign up there.
+    demo: true,
     head: '  <!-- Stock build: no portal SDK is loaded or requested. -->'
   },
   gamepix: {
     stamp: 'gamepix',
+    // The archive live on GamePix is the full campaign, so the portal edition matches it.
+    demo: false,
     head: '  <!-- GamePix build: portal.js loads the GamePix SDK before the game bundle. -->'
   },
   playgama: {
     stamp: 'playgama',
+    // The portal edition, same as GamePix: the campaign, not the free level.
+    demo: false,
     // Playgama requires the Bridge script in <head>, loaded normally, before anything
     // else, and the game must not start before bridge.initialize() resolves.
     head: '  <script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>'
@@ -72,6 +79,19 @@ await cp(ROOT, scratch, {
 await cp(scratch, out, { recursive: true });
 await rm(scratch, { recursive: true, force: true });
 
+// DEMO is a product decision, not an ads one, so each edition states it and the build
+// refuses to run if the line it stamps is not there. A portal archive built with the
+// free level's cap would silently replace a live campaign listing with the demo.
+const gamePath = join(out, 'game.js');
+let game = await readFile(gamePath, 'utf8');
+const demoLine = '  var DEMO = true;';
+if (game.split(demoLine).length - 1 !== 1) {
+  console.error('game.js is missing the single "  var DEMO = true;" line this build stamps');
+  process.exit(5);
+}
+game = game.replace(demoLine, '  var DEMO = ' + (spec.demo ? 'true' : 'false') + ';');
+await writeFile(gamePath, game);
+
 const indexPath = join(out, 'index.html');
 let html = await readFile(indexPath, 'utf8');
 if (!html.includes('<!--PORTAL_HEAD-->')) {
@@ -94,4 +114,4 @@ if (edition === 'playgama') {
 }
 
 const bytes = (await stat(indexPath)).size;
-console.log('built ' + edition + ' -> ' + out + ' (index.html ' + bytes + ' bytes, stamp "' + spec.stamp + '")');
+console.log('built ' + edition + ' -> ' + out + ' (index.html ' + bytes + ' bytes, stamp "' + spec.stamp + '", DEMO=' + spec.demo + ')');
