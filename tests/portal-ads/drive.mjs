@@ -27,6 +27,9 @@ const edition = arg('edition', 'gamepix');
 const scenario = arg('scenario', 'ladder');
 const outFile = arg('out', '/tmp/portal-ads-' + scenario + '.json');
 const shots = '/downloads';
+// --dialog dismiss answers the SDK's own local test dialog with Cancel, which is how the
+// real SDK reports "no reward" outside a GamePix Player.
+const DIALOG_ACCEPT = arg('dialog', 'accept') !== 'dismiss';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -38,6 +41,7 @@ class CDP {
     this.events = [];
     this.requests = [];
     this.errors = [];
+    this.dialogs = [];
   }
   open() {
     return new Promise((resolve, reject) => {
@@ -53,6 +57,12 @@ class CDP {
           return;
         }
         if (msg.method === 'Network.requestWillBeSent') this.requests.push(msg.params.request.url);
+        // Outside a real portal the SDKs can raise a native dialog; a dialog blocks the
+        // renderer and every later read, so it is accepted and recorded.
+        if (msg.method === 'Page.javascriptDialogOpening') {
+          this.dialogs.push(msg.params.message);
+          this.send('Page.handleJavaScriptDialog', { accept: DIALOG_ACCEPT }).catch(() => {});
+        }
         if (msg.method === 'Runtime.exceptionThrown') {
           const d = msg.params.exceptionDetails;
           this.errors.push(d.text + ' ' + ((d.exception && d.exception.description) || ''));
@@ -293,7 +303,10 @@ async function scenarioNoFill(cdp, report) {
   report.checks.death = dead;
   report.checks.offerOnDeath = await cdp.eval(S.adBtn);
   await cdp.eval('document.getElementById("portalAdBtn").click(), true');
-  await sleep(3500);
+  // Catch the message while it is on screen: it is the whole point of this scenario.
+  await cdp.waitFor('(function(){var t=document.getElementById("toast");return !!t&&t.textContent==="No ad available right now."&&Number(getComputedStyle(t).opacity)>0.5;})()', 20000, 'the no-fill message');
+  report.shots.push(await cdp.shot(scenario + '-1-nofill-message'));
+  await sleep(2500);
   report.checks.afterNoFill = {
     state: await cdp.eval(S.state),
     over: await cdp.eval(S.overVisible),
@@ -302,7 +315,6 @@ async function scenarioNoFill(cdp, report) {
     revive: await cdp.eval(S.reviveBtn),
     portal: await cdp.eval(S.portal)
   };
-  report.shots.push(await cdp.shot(scenario + '-1-nofill-message'));
   await cdp.eval('document.getElementById("againBtn").click(), true');
   await cdp.waitFor('window.__nile.state === "playing"', 25000, 'a new run after the no-fill');
   report.checks.recovered = { state: await cdp.eval(S.state), wave: await cdp.eval(S.wave), portal: await cdp.eval(S.portal) };
@@ -404,6 +416,7 @@ try {
   await boot(cdp, 'http://127.0.0.1:' + httpPort + '/index.html?qa=1' + outcome);
   await runScenario(cdp, report);
   report.pageErrors = cdp.errors.slice(0, 10);
+  report.dialogs = cdp.dialogs.slice(0, 10);
   report.allRequests = cdp.requests.length;
   report.ok = true;
 } catch (e) {
