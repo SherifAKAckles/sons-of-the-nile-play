@@ -40138,7 +40138,7 @@ function initGame(root) {
         rimLight.intensity = 0.7;
         scene.fog.density = 0.032;
         if (!first) setTimeout(function() {
-          banner("LEVEL 3: THE DEAD NILE");
+          banner(CHAPTERS[2]);
           toast("The sky bleeds red. The dead walk the riverbank.");
         }, 900);
       }
