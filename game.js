@@ -28370,6 +28370,11 @@ if (typeof window !== "undefined") {
 }
 
 // game.ts
+// PORTAL BUILD HOOK. index.html sets window.NILE_PORTAL when it serves a portal
+// edition, and portal.js turns that into the SDK wiring. With the flag off neither
+// variable is ever set and the game behaves exactly as it does in the stock build.
+var PORTAL = null;
+var PORTAL_PAUSED = false;
 var THREE = Object.assign({}, three_module_exports);
 window.THREE = THREE;
 var NILE_CSS = "  .nile-wrap{margin:0;padding:0;height:100%;overflow:hidden;background:#1a120a;font-family:Georgia,'Times New Roman',serif;-webkit-user-select:none;user-select:none;touch-action:none}\n  #game{position:absolute;inset:0}\n  canvas{display:block}\n  #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(26,16,6,.55) 100%);z-index:3}\n  .hud{position:absolute;z-index:5;color:#f3e5c3;text-shadow:0 1px 3px rgba(0,0,0,.8)}\n  #topbar{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:8px 10px;pointer-events:none}\n  #hpwrap{width:min(300px,38vw)}\n  #hpbar{height:14px;border:2px solid #c9a227;background:rgba(0,0,0,.45);border-radius:7px;overflow:hidden}\n  #hpfill{height:100%;width:100%;background:linear-gradient(90deg,#8f1d1d,#c0392b);transition:width .12s}\n  #shieldfill{height:4px;background:#3f6fb5;width:0%}\n  #hptext{font-size:12px;margin-top:2px;letter-spacing:.5px}\n  #wavebox{text-align:center;font-size:15px}\n  #wavebox b{color:#ffd75e;font-size:19px}\n  #wbar{width:132px;height:9px;margin:3px auto 1px;border:2px solid #f3e2b0;border-radius:6px;background:rgba(30,16,8,.7);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.6)}\n  #wbfill{height:100%;width:0%;background:linear-gradient(#ffe27a,#e0a526);transition:width .25s ease-out}\n  #coinbox{text-align:right;font-size:16px;color:#ffd75e;background:rgba(30,18,6,.62);border:2px solid #e8c25a;border-radius:999px;padding:2px 12px;font-weight:700;text-shadow:0 1px 0 #000}\n  #scorebox{font-size:12px;color:#e8d9ae;text-align:right}\n  #combo{top:34%;right:4%;text-align:center;opacity:0;transition:opacity .15s}\n  #combo b{display:block;font-size:40px;color:#ffd75e}\n  #combo span{font-size:13px;letter-spacing:2px}\n  #rite{top:64px;left:10px;font-size:12px;color:#bcd3ff;max-width:40vw}\n  #bosshp{top:52px;left:50%;transform:translateX(-50%);width:min(480px,70vw);text-align:center;display:none}\n  #bosshp .bar{height:10px;border:2px solid #7a1f1f;background:rgba(0,0,0,.5);border-radius:5px;overflow:hidden}\n  #bossfill{height:100%;background:#a5121f;width:100%}\n  #bosshp span{display:inline-block;font-size:12px;letter-spacing:2px;color:#ffd0b8;background:rgba(12,7,3,.82);padding:1px 9px;border-radius:6px;border:1px solid rgba(201,162,39,.35)}\n  .btn{pointer-events:auto;cursor:pointer;background:linear-gradient(180deg,#2c4a7c,#1d3358);color:#f3e5c3;border:2px solid #c9a227;border-radius:10px;padding:10px 18px;font-family:inherit;font-size:16px;letter-spacing:1px}\n  .btn:active{transform:scale(.96)}\n  .btn.gold{background:linear-gradient(180deg,#8a6a1c,#6b5010)}\n  .btn:disabled{opacity:.45;cursor:default}\n  .panel{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(14,9,4,.72)}\n  .card{background:linear-gradient(180deg,#e9d9ae,#d9c48d);color:#2a1c0d;border:3px solid #8a6a1c;border-radius:14px;padding:22px 26px;max-width:min(680px,94vw);max-height:92vh;overflow-y:auto;text-align:center;box-shadow:0 12px 50px rgba(0,0,0,.7)}\n  .card h1{margin:2px 0 4px;font-size:34px;letter-spacing:3px;color:#4a2f0d}\n  .card h2{margin:2px 0 8px;font-size:22px;letter-spacing:2px;color:#4a2f0d}\n  .card p{margin:6px 0;font-size:14px;line-height:1.45}\n  .card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}\n  .hidden{display:none !important}\n  #templeGrid{text-align:left;font-size:13px}\n  #templeGrid h3{margin:12px 0 4px;color:#1d3358;border-bottom:1px solid #8a6a1c;font-size:15px;letter-spacing:1px}\n  .upg{display:flex;justify-content:space-between;align-items:center;padding:4px 0;gap:8px}\n  .upg .nm{flex:1}\n  .upg .nm small{display:block;color:#5a4520}\n  .upg button{background:#1d3358;color:#f3e5c3;border:2px solid #c9a227;border-radius:7px;padding:5px 10px;font-family:inherit;cursor:pointer;white-space:nowrap}\n  .upg button:disabled{opacity:.4}\n  .upg button.eq{background:#6b5010}\n  #muteBtn{position:absolute;top:64px;right:10px;z-index:6;width:40px;height:40px;border-radius:50%;background:rgba(20,14,6,.6);border:2px solid #c9a227;color:#ffd75e;font-size:18px;cursor:pointer}\n  #orbitBtn{position:absolute;top:64px;right:58px;z-index:6;width:40px;height:40px;border-radius:50%;background:rgba(20,14,6,.6);border:2px solid #c9a227;color:#ffd75e;font-size:21px;line-height:1;cursor:pointer;padding:0}\n  #orbitBtn[aria-pressed='true']{background:rgba(201,162,39,.55);color:#fff6d8}\n  #fps{position:absolute;bottom:4px;left:6px;z-index:6;color:#0f0;font-size:12px;font-family:monospace;display:none}\n  #touchUI{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}\n  .nile-aim{position:absolute;z-index:6;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #ffd75e;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.65),inset 0 0 0 2px rgba(0,0,0,.65);pointer-events:none}\n  .nile-aim:before{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:#ffd75e;border-radius:50%;box-shadow:0 0 3px #000}\n  .nile-aim:after{content:'';position:absolute;inset:-8px;border:1px solid rgba(255,215,94,.4);border-radius:50%}\n  #stick{position:absolute;left:26px;bottom:30px;width:120px;height:120px;border-radius:50%;background:rgba(240,220,170,.10);border:2px solid rgba(240,220,170,.35);pointer-events:none}\n  #stickKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(240,220,170,.35)}\n  .tbtn{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(20,14,6,.55);border:2px solid #c9a227;color:#f3e5c3;font-family:inherit;font-size:12px;letter-spacing:1px;pointer-events:auto}\n  .tbtn:active{background:rgba(201,162,39,.5)}\n  #btnSlash{right:26px;bottom:96px;width:76px;height:76px;font-size:14px}\n  #btnBow{right:26px;bottom:96px;width:76px;height:76px;font-size:13px;display:none;border-color:#ffd75e;background:rgba(92,60,20,.78)}\n  #btnSwap{right:114px;bottom:184px;width:64px;height:64px;display:none;align-items:center;justify-content:center;gap:3px}\n  #btnSwap svg{width:30px;height:30px;display:none;color:#f3e5c3;transition:color .12s}\n  #btnSwap svg.on{display:block;color:#ffe9a3}\n  #btnSwap svg.ico-sword path,#btnSwap svg.ico-sword rect,#btnSwap svg.ico-sword circle{fill:currentColor;stroke:none}\n  #btnSwap svg.ico-bow path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}\n  \n  .nile-wrap.bow-mode #btnBow{display:block}\n  .nile-wrap.bow-mode #btnSlash{display:none}\n  #btnDash{right:114px;bottom:30px}\n  #btnJump{left:156px;bottom:30px}\n  #btnBlock{right:26px;bottom:196px}\n  #btnAbility{right:114px;bottom:130px;border-color:#3f6fb5;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}\n  #abilName{font-size:10px;letter-spacing:.5px;color:#e8dcc0}\n  #abilSecs{font-size:13px;font-weight:bold;color:#ffe9a3}\n  \n  #btnTechnique{right:26px;bottom:30px;font-size:11px;letter-spacing:0}\n  #cdAbility{position:absolute;left:0;bottom:0;width:100%;height:0;border-radius:50%;background:rgba(10,6,2,.62);display:none;pointer-events:none}\n  .dmg{position:absolute;z-index:4;font-weight:900;color:#fff1b8;-webkit-text-stroke:3px #2a1604;paint-order:stroke fill;text-shadow:0 2px 0 #2a1604;pointer-events:none;font-size:21px;transform:translate(-50%,-50%)}\n  .dmg.crit{color:#ffd23f;font-size:34px}\n  #lowHp{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;opacity:0;transition:opacity .3s;z-index:4;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(190,20,20,.55) 100%)}\n  #lowHp.on{opacity:1;animation:lowPulse 1s ease-in-out infinite}\n  @keyframes revFlash{0%{opacity:.95}100%{opacity:0}}\n@keyframes lowPulse{0%,100%{opacity:.45}50%{opacity:1}}\n  @keyframes boonIn{0%{transform:translateY(40px) scale(.7);opacity:0}70%{transform:translateY(-6px) scale(1.05);opacity:1}100%{transform:none;opacity:1}}\n  @keyframes boonGlow{0%,100%{box-shadow:0 3px 0 #8a6420,0 0 8px rgba(255,200,80,.35)}50%{box-shadow:0 3px 0 #8a6420,0 0 20px rgba(255,210,90,.85)}}\n  .dmg.hurt{color:#ff5a4e;font-size:23px}\n  .dmg.gold{white-space:nowrap;color:#ffd23f;font-size:21px;letter-spacing:1px;-webkit-text-stroke:3px #4a2e00}\n  #titlePanel{align-items:flex-end;padding-bottom:8px;background:linear-gradient(to top,rgba(10,5,0,.55),rgba(0,0,0,0) 60%)}\n  #titlePanel .card{max-height:none !important;padding:10px 16px}\n  #titlePanel .card h1{font-size:30px;margin:0 0 6px}\n  #titlePanel .card{background:radial-gradient(ellipse at 50% 0%,#5a3a14,#1e1308 70%);color:#f3e3b8;border:3px solid #e8c25a;box-shadow:0 0 0 3px #2a1604,0 14px 50px rgba(0,0,0,.8),inset 0 0 40px rgba(232,194,90,.12)}\n  #titlePanel .card h1{color:#ffd75e;font-weight:900;-webkit-text-stroke:2px #2a1604;paint-order:stroke fill;text-shadow:0 4px 0 #2a1604,0 0 24px rgba(255,200,80,.45);letter-spacing:4px}\n  #titlePanel .card p{color:#e8d6a6}\n  #titlePanel .card p:nth-of-type(2){font-size:11.5px;opacity:.7}\n  #titlePanel .card b{color:#ffd75e}\n  #titlePanel #startBtn{font-size:20px;padding:14px 30px;animation:boonGlow 1.8s ease-in-out infinite}\n  #titlePanel .pick{font-size:11px;padding:5px 9px;letter-spacing:.5px}\n  #titleMore{max-height:40vh;overflow-y:auto;margin-top:4px}\n  #titleMore p{text-align:left}\n  #banner{position:absolute;top:22%;left:0;right:0;text-align:center;z-index:5;color:#ffd75e;font-size:30px;letter-spacing:4px;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .3s;pointer-events:none}\n  #toast{position:absolute;bottom:18%;left:50%;transform:translateX(-50%);max-width:min(92vw,560px);text-align:center;z-index:5;color:#f8eed6;font-size:16px;line-height:1.3;text-shadow:0 1px 3px #000;background:rgba(18,11,4,.8);border:1px solid rgba(232,194,90,.4);border-radius:10px;padding:7px 14px;box-sizing:border-box;opacity:0;transition:opacity .3s;pointer-events:none}\n  @media (max-width: 500px){ #bosshp{top:108px} #rite{max-width:34vw} }\n  @media (pointer:coarse){ #touchUI{display:block} }\n\n  .nile-wrap{overscroll-behavior:contain}\n  #game,#touchUI,#stick,#stickZone,.tbtn,canvas{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n  #stickZone{position:absolute;left:0;bottom:0;width:56%;height:74%;pointer-events:auto;touch-action:none}\n  .panel{overflow:hidden}\n  .card{max-height:calc(100% - 14px) !important;box-sizing:border-box}\n  #templePanel .card{display:flex;flex-direction:column;padding:12px 14px;width:min(680px,calc(100% - 14px))}\n  #templePanel .card h2{margin:0 0 4px;font-size:19px}\n  #templePanel .card p{margin:2px 0}\n  #templeGrid{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}\n  #templePanel .row{flex:0 0 auto;margin-top:8px}\n  #stick{width:112px;height:112px}\n  #stickKnob{width:46px;height:46px;left:33px;top:33px}\n  @media (max-width: 520px){\n    #topbar{padding:6px 8px;gap:4px}\n    #hpwrap{width:34%}\n    #hptext{font-size:11px;white-space:nowrap}\n    #wavebox{font-size:12px;white-space:nowrap}\n    #wavebox b{font-size:16px}\n    #foesLeft{font-size:11px !important}\n    #coinbox{font-size:13px;white-space:nowrap}\n    #scorebox{font-size:11px;white-space:nowrap}\n    #rite{top:52px;left:8px;font-size:11px;max-width:74%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n    #muteBtn{top:50px;right:8px;width:34px;height:34px;font-size:15px}\n    #orbitBtn{top:50px;right:48px;width:34px;height:34px;font-size:18px}\n    #bosshp{top:92px}\n    #banner{top:20%;font-size:22px;letter-spacing:2px}\n    #toast{bottom:auto;top:30%;font-size:13px;padding:6px 12px}\n    #combo{top:26%;right:3%} #combo b{font-size:30px}\n    #stick{width:100px;height:100px}\n    #stickKnob{width:42px;height:42px;left:29px;top:29px}\n    .tbtn{width:58px;height:58px;font-size:10px;letter-spacing:0}\n    #btnSlash{right:16px;bottom:22px;width:72px;height:72px;font-size:12px}\n    #btnBow{right:16px;bottom:22px;width:72px;height:72px;font-size:11px}\n    #btnSwap{right:78px;bottom:120px;width:56px;height:56px;gap:2px}\n    #btnSwap svg{width:28px;height:28px}\n    #btnDash{right:102px;bottom:14px}\n    #btnJump{left:134px;bottom:14px;width:58px;height:58px;font-size:10px}\n    #btnBlock{right:16px;bottom:106px}\n    #btnAbility{right:90px;bottom:92px}\n    #btnTechnique{right:16px;bottom:170px;width:58px;height:58px;font-size:10px}\n    .dmg{font-size:14px} .dmg.crit{font-size:21px}\n    #titlePanel{padding-bottom:4px}\n    #titlePanel .card{padding:8px 10px;border-width:2px}\n    #titlePanel .card h1{font-size:19px !important;letter-spacing:2px !important;margin:0 0 2px}\n    #titlePanel .card .tagline{font-size:11px;margin:0 0 4px;line-height:1.3}\n    #titlePanel .row{gap:6px;margin-top:5px;margin-bottom:0 !important}\n    #titlePanel .btn{padding:7px 11px;font-size:12px}\n    #titlePanel #startBtn{font-size:16px;padding:10px 20px;letter-spacing:1px}\n    #titlePanel #chestBtn{font-size:11.5px;padding:6px 10px}\n    #titlePanel #moreBtn{font-size:10px;padding:3px 10px}\n    #titleMore{max-height:34vh}\n  }\n\n  .nile-wrap.short #topbar{padding:4px 8px}\n  .nile-wrap.short #hpbar{height:10px}\n  .nile-wrap.short #hptext,.nile-wrap.short #scorebox,.nile-wrap.short #foesLeft{font-size:10px !important}\n  .nile-wrap.short #wavebox{font-size:11px} .nile-wrap.short #wavebox b{font-size:14px}\n  .nile-wrap.short #coinbox{font-size:12px}\n  .nile-wrap.short #rite{display:none}\n  .nile-wrap.short #muteBtn{top:40px;left:8px;right:auto;width:30px;height:30px;font-size:13px}\n  .nile-wrap.short #orbitBtn{top:40px;left:44px;right:auto;width:30px;height:30px;font-size:15px}\n  .training-active #orbitBtn{top:108px;right:10px;left:auto}\n  .nile-wrap.short #combo{top:22%} .nile-wrap.short #combo b{font-size:24px}\n  .nile-wrap.short #banner{top:18%;font-size:20px} .nile-wrap.short #toast{top:32%;bottom:auto;font-size:12px}\n  .nile-wrap.short #stick{width:84px;height:84px} .nile-wrap.short #stickKnob{width:36px;height:36px;left:24px;top:24px}\n  .nile-wrap.short .tbtn{width:50px;height:50px;font-size:9px}\n  .nile-wrap.short #btnSlash{right:14px;bottom:14px;width:62px;height:62px;font-size:11px}\n  .nile-wrap.short #btnBow{right:14px;bottom:14px;width:62px;height:62px;font-size:10px}\n  .nile-wrap.short #btnDash{right:86px;bottom:10px}\n  .nile-wrap.short #btnJump{left:116px;bottom:10px;width:50px;height:50px;font-size:9px}\n  .nile-wrap.short #btnBlock{right:14px;bottom:82px}\n  .nile-wrap.short #btnAbility{right:76px;bottom:66px}\n  .nile-wrap.short #btnTechnique{right:14px;bottom:150px;width:50px;height:50px;font-size:9px}\n  .nile-wrap.short .card{padding:10px 14px} .nile-wrap.short .card h1{font-size:22px !important;margin:0} .nile-wrap.short .card p{font-size:12px;margin:3px 0}\n  .nile-wrap.short .btn{padding:6px 12px;font-size:13px} .nile-wrap.short .card .row{margin-top:6px}\n  .nile-wrap.short #titleStats,.nile-wrap.short #riteInfo{display:none}\n  .card h1{font-size:clamp(20px,6.4vw,34px) !important;line-height:1.2 !important;letter-spacing:2px !important;overflow-wrap:anywhere}  .nile-wrap:has(#titlePanel:not(.hidden)) #orbitBtn,.nile-wrap:has(#loadPanel:not(.hidden)) #orbitBtn,.nile-wrap:has(#boonPanel:not(.hidden)) #orbitBtn,.nile-wrap:has(#overPanel:not(.hidden)) #orbitBtn{visibility:hidden !important}\n  .nile-wrap:has(#loadPanel:not(.hidden)) #touchUI,.nile-wrap:has(#loadPanel:not(.hidden)) .hud,.nile-wrap:has(#loadPanel:not(.hidden)) #muteBtn{visibility:hidden !important}.nile-wrap:has(#boonPanel:not(.hidden)) #touchUI,.nile-wrap:has(#boonPanel:not(.hidden)) #muteBtn{visibility:hidden !important}.nile-wrap:has(#titlePanel:not(.hidden)) #topbar,.nile-wrap:has(#titlePanel:not(.hidden)) #rite,.nile-wrap:has(#titlePanel:not(.hidden)) #combo,.nile-wrap:has(#titlePanel:not(.hidden)) #bosshp,.nile-wrap:has(#titlePanel:not(.hidden)) #muteBtn,.nile-wrap:has(#titlePanel:not(.hidden)) #touchUI{visibility:hidden !important}.nile-wrap:has(#overPanel:not(.hidden)) #topbar,.nile-wrap:has(#overPanel:not(.hidden)) #rite,.nile-wrap:has(#overPanel:not(.hidden)) #combo,.nile-wrap:has(#overPanel:not(.hidden)) #bosshp,.nile-wrap:has(#overPanel:not(.hidden)) #muteBtn,.nile-wrap:has(#overPanel:not(.hidden)) #touchUI{visibility:hidden !important}.nile-wrap:has(#templePanel:not(.hidden)) #topbar,.nile-wrap:has(#templePanel:not(.hidden)) #rite,.nile-wrap:has(#templePanel:not(.hidden)) #combo,.nile-wrap:has(#templePanel:not(.hidden)) #bosshp,.nile-wrap:has(#templePanel:not(.hidden)) #muteBtn,.nile-wrap:has(#templePanel:not(.hidden)) #orbitBtn,.nile-wrap:has(#templePanel:not(.hidden)) #touchUI,.nile-wrap:has(#templePanel:not(.hidden)) #banner,.nile-wrap:has(#templePanel:not(.hidden)) #toast{visibility:hidden !important}";
@@ -31212,6 +31217,9 @@ function initGame(root) {
       }
     }
     var muted = store.get("muted", false);
+    // PORTAL: the portal's own mute. Kept apart from the player's saved mute so the
+    // portal can silence the game without overwriting the player's choice.
+    var portalMuted = false;
     // A voice line owns the mix while it speaks: the bed drops ~9 dB under it and
     // comes back over the next second. The music never stops, it just gets out of
     // the way, so his own grunts and his battle cry are never buried.
@@ -31266,7 +31274,7 @@ function initGame(root) {
         var d = noiseBuf.getChannelData(0);
         for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         master = ctx.createGain();
-        master.gain.value = muted ? 0 : 0.9;
+        master.gain.value = (muted || portalMuted) ? 0 : 0.9;
         var comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -16;
         comp.ratio.value = 5;
@@ -31531,6 +31539,16 @@ function initGame(root) {
       get muted() {
         return muted;
       },
+      /* PORTAL: the portal's mute state. Session only - nothing is written to the
+         player's saved setting - and the player's own mute button still works on top. */
+      get portalMuted() {
+        return portalMuted;
+      },
+      portalMute: function(on) {
+        portalMuted = !!on;
+        if (ctx && master) master.gain.setTargetAtTime((muted || portalMuted) ? 0 : 0.9, ctx.currentTime, 0.03);
+        return portalMuted;
+      },
       /* A landed blow in the hand. Android answers; iOS Safari has no vibrate, so
          this is a bonus channel, never the only one. Counted so a test can prove
          it fires once per hit rather than hoping. */
@@ -31545,7 +31563,7 @@ function initGame(root) {
          in the room. That gap is most of what a heavy hit weighs. */
       duck: function(weight) {
         var d = duckDepth(weight);
-        if (!d || !ctx || !master || muted) return;
+        if (!d || !ctx || !master || muted || portalMuted) return;
         G.qaDucks = (G.qaDucks || 0) + 1;
         var t = ctx.currentTime;
         try {
@@ -31559,7 +31577,7 @@ function initGame(root) {
       toggleMute: function() {
         muted = !muted;
         store.set("muted", muted);
-        if (ctx && master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.03);
+        if (ctx && master) master.gain.setTargetAtTime((muted || portalMuted) ? 0 : 0.9, ctx.currentTime, 0.03);
         return muted;
       },
       /* swing whoosh: bandpass noise sweeping UP */
@@ -34324,6 +34342,7 @@ function initGame(root) {
       document.getElementById("titlePanel").classList.remove("hidden");
       G.state = "title";
       refreshTitle();
+      if (PORTAL) PORTAL.loaded();
     });
   }
   function loadModels() {
@@ -40703,6 +40722,8 @@ function initGame(root) {
     G.score = 0;
     G.kills = 0;
     G.reviveUsed = false;
+    // PORTAL: a new run is the only thing that resets the rewarded ladder.
+    if (PORTAL) PORTAL.newRun();
     G.abilityCd = 0;
     G.boss = null;
     document.getElementById("bosshp").style.display = "none";
@@ -40817,6 +40838,7 @@ function initGame(root) {
     }
     hideAllPanels();
     G.state = "playing";
+    if (PORTAL) PORTAL.gameStart();
     startWave(1);
     toast(IS_PHONE ? "Tap Slash 4× for a finisher." : "Press J 4× for a finisher.");
   }
@@ -40855,6 +40877,9 @@ function initGame(root) {
     var _rules = "<div style='margin:2px 0;font-size:12px'>" + modeById(activeModeId()).name + _trialLine + "</div>";
     document.getElementById("overStats").innerHTML = _nudge + _rules + "You reached <b>wave " + G.wave + "</b> with a score of <b>" + G.score + "</b>.<br>Deepest wave ever: " + SAVE.deepest + " &nbsp;\u2022&nbsp; Best score: " + SAVE.bestScore + "<br>ANKH held: " + SAVE.coins + boardHtml(_hl);
     document.getElementById("reviveBtn").style.display = G.reviveUsed || won ? "none" : "";
+    // PORTAL: the ad revive takes the revive slot when it can be offered, and gives it
+    // back to the game's own revive when it cannot.
+    if (PORTAL) PORTAL.refreshOffers();
     document.getElementById("overPanel").classList.remove("hidden");
   }
   // The end of the free level. The card names what the full game adds and offers
@@ -41778,6 +41803,9 @@ function initGame(root) {
       html += owned.map(([,item]) => card(item.name,item.desc,button("","","Active",true))).join("");
       if (owned.length < entries.length) html += card((entries.length-owned.length)+" relics to discover","Earned on milestone waves.",button("","","Locked",true));
     }
+    // PORTAL: the rewarded ANKH offer. It exists only in a portal build, only once this
+    // run's revive has been spent, and never again in a run once it has been refused.
+    if (PORTAL && PORTAL.ankhOfferOpen()) html += card("Ankh Offering","Watch an ad for " + PORTAL.config.ankhPerAd + " ANKH.",button("adAnkh","","WATCH AD \u00b7 +" + PORTAL.config.ankhPerAd + " ANKH"));
     html += "</div>";
     var grid = document.getElementById("templeGrid");
     grid.innerHTML = html;
@@ -41805,6 +41833,11 @@ function initGame(root) {
         var _tier = VANISH_TIERS.filter(function(t) { return t.id === id; })[0];
         if (!_tier || vanishTierOwned(id) || SAVE.coins < _tier.cost) return;
         SAVE.coins -= _tier.cost; SAVE.vanishTiers.push(id); Snd.buy();
+      } else if (act==="adAnkh" && PORTAL && PORTAL.ankhOfferOpen()) {
+        // The portal grants on the platform's own completion signal and redraws this
+        // panel when the reward lands; this only asks for the ad.
+        PORTAL.requestReward("ankh");
+        return;
       } else if (act==="equipT" && academy.equip(id)) {
         Snd.buy();
       } else return;
@@ -42216,6 +42249,10 @@ function initGame(root) {
     var nowMs = performance.now();
     var rawDt = Math.min(0.05, (nowMs - lastTime) / 1e3);
     lastTime = nowMs;
+    // PORTAL: while the portal holds the game paused nothing in the world may move.
+    // The loop keeps running and lastTime is already current, so a resume needs no
+    // restart and its first frame gets a normal step instead of a catch-up jump.
+    if (PORTAL_PAUSED) return;
     if (rawDt > 0) fpsEMA = lerp2(fpsEMA, 1 / rawDt, 0.05);
     document.documentElement.dataset.fps = Math.round(fpsEMA);
     fpsCheckT += rawDt;
@@ -42479,7 +42516,7 @@ function initGame(root) {
       el = new Audio();
       el.loop = true;
       el.volume = 0.25;
-      el.muted = Snd.muted;
+      el.muted = Snd.muted || Snd.portalMuted;
       el.src = objUrl || "./a/music.mp3";
       try {
         if (!ctxReady()) Snd.init();
@@ -42549,8 +42586,11 @@ function initGame(root) {
         play();
       },
       syncMute: function() {
-        if (el) el.muted = Snd.muted;
+        if (el) el.muted = Snd.muted || Snd.portalMuted;
       },
+      /* PORTAL: the same silence the tab-switch path uses, on the portal's command. */
+      pause: pauseForLeave,
+      resume: resumeOnReturn,
       get started() {
         return started;
       }
@@ -43118,6 +43158,94 @@ function initGame(root) {
       startRun();
     }
   };
+  /* ---- Portal bridge ---------------------------------------------------------
+     Inert unless index.html served a portal edition and portal.js handed us
+     window.NilePortal. The itch and stock builds never reach a line of this block:
+     no ad control exists, no SDK is requested, and the game's own revive stands. */
+  if (window.NilePortal && window.NilePortal.enabled) {
+    PORTAL = window.NilePortal;
+    var reviveSlot = document.getElementById("reviveBtn");
+    var adBtn = document.createElement("button");
+    adBtn.id = "portalAdBtn";
+    adBtn.type = "button";
+    adBtn.className = "btn gold";
+    adBtn.textContent = "WATCH AD TO RISE AGAIN";
+    adBtn.style.display = "none";
+    adBtn.disabled = true;
+    adBtn.tabIndex = -1;
+    adBtn.setAttribute("aria-hidden", "true");
+    if (reviveSlot && reviveSlot.parentNode) reviveSlot.parentNode.insertBefore(adBtn, reviveSlot.nextSibling);
+    // One function owns both revive controls, so the ad offer and the game's own revive
+    // can never both be on the death screen, and neither can be there twice.
+    function syncPortalOffers() {
+      var over = G.state === "over" && !!player.dead;
+      var used = !!G.reviveUsed;
+      var showAd = over && !used && PORTAL.canOffer("revive").ok;
+      adBtn.style.display = showAd ? "" : "none";
+      adBtn.disabled = !showAd;
+      adBtn.tabIndex = showAd ? 0 : -1;
+      if (showAd) adBtn.removeAttribute("aria-hidden"); else adBtn.setAttribute("aria-hidden", "true");
+      // The game's own revive is the fallback only when there is no working ad system
+      // in this build at all. Once an offer exists, refusing it or losing it to a
+      // no-fill ends the revive for the run, exactly as the ladder says.
+      var freeFallback = !showAd && !PORTAL.adsUsable();
+      if (reviveSlot) reviveSlot.style.display = (over && !used && freeFallback) ? "" : "none";
+      return showAd;
+    }
+    adBtn.addEventListener("click", function(e) {
+      e.preventDefault();
+      if (adBtn.disabled) return;
+      Snd.ui("confirm");
+      adBtn.disabled = true;
+      PORTAL.requestReward("revive").then(syncPortalOffers);
+    });
+    PORTAL.attach({
+      // Both handlers are idempotent: the SDK may call either one twice in a row.
+      pause: function() {
+        if (PORTAL_PAUSED) return;
+        PORTAL_PAUSED = true;
+        Snd.suspend();
+        Music.pause();
+      },
+      resume: function() {
+        if (!PORTAL_PAUSED) return;
+        PORTAL_PAUSED = false;
+        lastTime = performance.now();
+        Snd.resume();
+        Music.resume();
+        Music.syncMute();
+      },
+      soundOff: function() {
+        Snd.portalMute(true);
+        Music.syncMute();
+      },
+      soundOn: function() {
+        Snd.portalMute(false);
+        Music.syncMute();
+      },
+      reviveUsed: function() { return !!G.reviveUsed; },
+      // The one place a watched ad becomes something in the game.
+      grant: function(kind) {
+        if (kind === "revive") {
+          // The game's own revive: the wave they died on, its 55% health, its two
+          // seconds of grace, its stagger push. No full heal, no power, no skipped wave.
+          doRevive();
+        } else if (kind === "ankh") {
+          SAVE.coins += PORTAL.config.ankhPerAd;
+          persist();
+          updateHUD();
+          Snd.buy();
+          toast("+" + PORTAL.config.ankhPerAd + " ANKH");
+          if (!document.getElementById("templePanel").classList.contains("hidden")) buildTemple();
+        }
+        syncPortalOffers();
+      },
+      refreshOffers: syncPortalOffers,
+      offerFailed: function() {
+        toast("No ad available right now.");
+      }
+    });
+  }
   player.f.group.position.set(0, 0, 0);
   player.yaw = Math.PI;
   camFocus.set(0, 1.3, 0);

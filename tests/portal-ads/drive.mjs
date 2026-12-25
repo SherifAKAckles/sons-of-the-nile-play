@@ -1,0 +1,418 @@
+#!/usr/bin/env node
+// Drives one built edition of Sons of the Nile in headless Chrome over CDP and prints a
+// JSON report. Real browser, real clicks, real screenshots; only the portal SDK is a
+// double, because a rewarded ad needs a portal's inventory to exist at all.
+//
+//   node tests/portal-ads/drive.mjs --edition gamepix --scenario ladder
+//   node tests/portal-ads/drive.mjs --edition gamepix --scenario nofill
+//   node tests/portal-ads/drive.mjs --edition stock   --scenario stock
+//   node tests/portal-ads/drive.mjs --edition playgama --scenario bridge
+//   node tests/portal-ads/drive.mjs --edition gamepix --scenario realsdk
+//
+// Screenshots go to /downloads/portal-ads-<scenario>-<n>.png.
+
+import { spawn } from 'node:child_process';
+import { cp, mkdir, readFile, writeFile, rm, stat } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const CHROME = '/usr/bin/google-chrome';
+const ROOT = process.cwd();
+const args = process.argv.slice(2);
+function arg(name, fallback) {
+  const i = args.indexOf('--' + name);
+  return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
+}
+const edition = arg('edition', 'gamepix');
+const scenario = arg('scenario', 'ladder');
+const outFile = arg('out', '/tmp/portal-ads-' + scenario + '.json');
+const shots = '/downloads';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+class CDP {
+  constructor(ws) {
+    this.ws = ws;
+    this.id = 0;
+    this.pending = new Map();
+    this.events = [];
+    this.requests = [];
+    this.errors = [];
+  }
+  open() {
+    return new Promise((resolve, reject) => {
+      this.ws.onopen = () => resolve();
+      this.ws.onerror = () => reject(new Error('ws error'));
+      this.ws.onmessage = (m) => {
+        const msg = JSON.parse(m.data);
+        if (msg.id && this.pending.has(msg.id)) {
+          const { res, rej } = this.pending.get(msg.id);
+          this.pending.delete(msg.id);
+          if (msg.error) rej(new Error(JSON.stringify(msg.error)));
+          else res(msg.result);
+          return;
+        }
+        if (msg.method === 'Network.requestWillBeSent') this.requests.push(msg.params.request.url);
+        if (msg.method === 'Runtime.exceptionThrown') {
+          const d = msg.params.exceptionDetails;
+          this.errors.push(d.text + ' ' + ((d.exception && d.exception.description) || ''));
+        }
+        if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
+          this.errors.push(msg.params.args.map((a) => a.value || a.description || '').join(' '));
+        }
+      };
+    });
+  }
+  send(method, params = {}) {
+    const id = ++this.id;
+    return new Promise((res, rej) => {
+      this.pending.set(id, { res, rej });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+  async eval(expression) {
+    const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) {
+      const d = r.exceptionDetails;
+      throw new Error('page error: ' + ((d.exception && d.exception.description) || d.text));
+    }
+    return r.result.value;
+  }
+  async shot(name) {
+    const r = await this.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    const path = join(shots, 'portal-ads-' + name + '.png');
+    await writeFile(path, Buffer.from(r.data, 'base64'));
+    return path;
+  }
+  async waitFor(expression, timeoutMs, label) {
+    const started = Date.now();
+    let last = null;
+    while (Date.now() - started < timeoutMs) {
+      try {
+        last = await this.eval(expression);
+        if (last) return last;
+      } catch (e) { last = String(e); }
+      await sleep(250);
+    }
+    throw new Error('timeout waiting for ' + label + ' (last: ' + JSON.stringify(last) + ')');
+  }
+}
+
+// ---------------------------------------------------------------- the test build
+// A build copy with the SDK URL pointed at the double. Nothing in the shipped tree
+// changes: this is a throwaway directory under /tmp.
+async function prepareBuild() {
+  const from = join(ROOT, 'build', edition);
+  if (!existsSync(from)) throw new Error('build/' + edition + ' is missing: run node build.mjs --edition ' + edition);
+  const dir = '/tmp/nile-ads-' + scenario;
+  await rm(dir, { recursive: true, force: true });
+  await cp(from, dir, { recursive: true });
+  const stub = join(ROOT, 'tests', 'portal-ads');
+
+  if (edition === 'gamepix') {
+    if (scenario === 'realsdk') return dir; // the real SDK from integration.gamepix.com
+    const portalPath = join(dir, 'portal.js');
+    const src = await readFile(portalPath, 'utf8');
+    const url = 'https://integration.gamepix.com/sdk/v3/gamepix.sdk.js';
+    if (!src.includes(url)) throw new Error('portal.js does not name the SDK URL');
+    await cp(join(stub, 'gamepix-stub.js'), join(dir, 'gamepix-stub.js'));
+    await writeFile(portalPath, src.replace(url, './gamepix-stub.js'));
+  }
+  if (edition === 'playgama') {
+    const indexPath = join(dir, 'index.html');
+    const html = await readFile(indexPath, 'utf8');
+    const url = 'https://bridge.playgama.com/v2/stable/playgama-bridge.js';
+    if (!html.includes(url)) throw new Error('index.html does not name the Bridge URL');
+    await cp(join(stub, 'bridge-stub.js'), join(dir, 'bridge-stub.js'));
+    await writeFile(indexPath, html.replace(url, './bridge-stub.js'));
+  }
+  return dir;
+}
+
+function startServer(dir, port) {
+  return spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', dir], { stdio: 'ignore' });
+}
+
+async function startChrome(port, profile) {
+  await rm(profile, { recursive: true, force: true });
+  const p = spawn(CHROME, [
+    '--headless=new',
+    '--remote-debugging-port=' + port,
+    '--user-data-dir=' + profile,
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--no-sandbox',
+    '--disable-dev-shm-usage',
+    '--disable-gpu-sandbox',
+    '--use-gl=angle',
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+    '--autoplay-policy=no-user-gesture-required',
+    '--window-size=1280,800',
+    '--hide-scrollbars',
+    'about:blank'
+  ], { stdio: 'ignore' });
+  for (let i = 0; i < 80; i++) {
+    await sleep(250);
+    try {
+      const r = await fetch('http://127.0.0.1:' + port + '/json/version');
+      if (r.ok) return { proc: p, info: await r.json() };
+    } catch (e) { /* not up yet */ }
+  }
+  throw new Error('chrome did not start');
+}
+
+async function newPage(port) {
+  const r = await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' });
+  if (!r.ok) throw new Error('could not open a page target: ' + r.status);
+  return r.json();
+}
+
+// ------------------------------------------------------------------- page helpers
+const S = {
+  state: 'window.__nile && window.__nile.state',
+  wave: 'window.__nile && window.__nile.wave',
+  hp: 'window.__nile && window.__nile.hp',
+  // maxHp is not on the QA object; the HUD prints it, and that is the number the player sees.
+  maxHp: '(function(){var t=(document.getElementById("hptext")||{}).textContent||"";var m=t.match(/\\/\\s*(\\d+)/);return m?Number(m[1]):null;})()',
+  coins: 'Number((document.getElementById("coinNum")||{}).textContent||-1)',
+  adBtn: '(function(){var b=document.getElementById("portalAdBtn");if(!b)return {exists:false};var cs=getComputedStyle(b);return {exists:true,display:cs.display,text:b.textContent,disabled:b.disabled,visible:cs.display!=="none"&&b.offsetWidth>0};})()',
+  reviveBtn: '(function(){var b=document.getElementById("reviveBtn");if(!b)return {exists:false};var cs=getComputedStyle(b);return {exists:true,display:cs.display,text:b.textContent,visible:cs.display!=="none"};})()',
+  ankhCard: '(function(){var b=document.querySelector("[data-act=\'adAnkh\']");if(!b)return {exists:false};var card=b.closest(".market-item");return {exists:true,button:b.textContent,title:card?card.querySelector("b").textContent:null,desc:card?card.querySelector("small").textContent:null,disabled:b.disabled};})()',
+  portal: 'window.NilePortal ? window.NilePortal.state() : null',
+  toast: '(function(){var t=document.getElementById("toast");return t?{text:t.textContent,opacity:getComputedStyle(t).opacity}:null;})()',
+  overVisible: '(function(){var p=document.getElementById("overPanel");return p?!p.classList.contains("hidden"):false;})()'
+};
+
+async function boot(cdp, url) {
+  await cdp.send('Page.enable');
+  await cdp.send('Runtime.enable');
+  await cdp.send('Network.enable');
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await cdp.send('Page.navigate', { url });
+  await sleep(1500);
+  await cdp.eval('(function(){try{document.getElementById("tapBegin").click()}catch(e){};try{document.getElementById("skipIntro").click()}catch(e){};return true;})()');
+  // __nileReady is set when the arena's models are in and the title can take a press.
+  await cdp.waitFor('!!(window.__nile && window.__nile.state && window.__nileReady)', 120000, 'the game to boot');
+  await sleep(800);
+  return true;
+}
+
+async function startRun(cdp) {
+  // The title screen's own button, not a back door: this is the press a player makes.
+  await cdp.eval('document.getElementById("startBtn").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 20000, 'the run to start');
+  return { state: await cdp.eval(S.state), wave: await cdp.eval(S.wave), hp: await cdp.eval(S.hp) };
+}
+
+async function die(cdp) {
+  // The death animation runs on sim time. The QA fixed-step driver advances it in a
+  // couple of seconds instead of the half-minute a software renderer takes, and the
+  // renderer is handed back before anything is read or photographed.
+  await cdp.eval('window.__nile.tickMode(true), true');
+  await cdp.eval('window.__nile.damagePlayer(99999), true');
+  for (let i = 0; i < 8; i++) {
+    await cdp.eval('window.__nile.tick(90), true');
+    if (await cdp.eval('window.__nile.state === "over"')) break;
+    await sleep(120);
+  }
+  await cdp.eval('window.__nile.tickMode(false), true');
+  await cdp.waitFor('window.__nile.state === "over"', 20000, 'the death screen');
+  await sleep(1500);
+  return { state: await cdp.eval(S.state), wave: await cdp.eval(S.wave), over: await cdp.eval(S.overVisible) };
+}
+
+// ---------------------------------------------------------------------- scenarios
+async function scenarioLadder(cdp, report) {
+  report.checks.portal = await cdp.eval(S.portal);
+  report.checks.sdkRequests = cdp.requests.filter((u) => /gamepix|portal\.js/.test(u));
+  const run = await startRun(cdp);
+  report.steps.push({ step: 'run started', run });
+  await cdp.eval('window.__nile.damagePlayer(20), true');
+  await sleep(800);
+  const before = { wave: await cdp.eval(S.wave), hp: await cdp.eval(S.hp), maxHp: await cdp.eval(S.maxHp) };
+  const dead = await die(cdp);
+  report.checks.death = { before, dead };
+  report.checks.offerOnDeath = await cdp.eval(S.adBtn);
+  report.checks.freeRevive = await cdp.eval(S.reviveBtn);
+  report.shots.push(await cdp.shot(scenario + '-1-death-screen'));
+
+  await cdp.eval('document.getElementById("portalAdBtn").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 40000, 'the revive');
+  await sleep(900);
+  const hpAfter = await cdp.eval(S.hp);
+  const maxHp = await cdp.eval(S.maxHp);
+  report.checks.afterRevive = {
+    state: await cdp.eval(S.state),
+    wave: await cdp.eval(S.wave),
+    hp: hpAfter,
+    maxHp: maxHp,
+    fullHeal: hpAfter === maxHp,
+    offer: await cdp.eval(S.adBtn),
+    portal: await cdp.eval(S.portal)
+  };
+  report.shots.push(await cdp.shot(scenario + '-2-after-revive'));
+
+  await cdp.eval('window.__nile.qaOpenTemple(), true');
+  await cdp.waitFor('(function(){var p=document.getElementById("templePanel");return p&&!p.classList.contains("hidden")})()', 20000, 'the Temple');
+  await sleep(500);
+  report.checks.templeOffer = await cdp.eval(S.ankhCard);
+  const coins0 = await cdp.eval(S.coins);
+  report.shots.push(await cdp.shot(scenario + '-3-temple-offer'));
+
+  await cdp.eval('document.querySelector("[data-act=\'adAnkh\']").click(), true');
+  await sleep(3000);
+  const coins1 = await cdp.eval(S.coins);
+  report.checks.afterAnkh1 = { coins: coins1, gained: coins1 - coins0, card: await cdp.eval(S.ankhCard), portal: await cdp.eval(S.portal) };
+
+  await cdp.eval('document.querySelector("[data-act=\'adAnkh\']").click(), true');
+  await sleep(3000);
+  const coins2 = await cdp.eval(S.coins);
+  report.checks.afterAnkh2 = { coins: coins2, gained: coins2 - coins1, card: await cdp.eval(S.ankhCard), portal: await cdp.eval(S.portal) };
+  report.shots.push(await cdp.shot(scenario + '-4-after-two-ankh-ads'));
+
+  report.checks.fourth = {
+    card: await cdp.eval(S.ankhCard),
+    adBtn: await cdp.eval(S.adBtn),
+    direct: await cdp.eval('window.NilePortal.requestReward("ankh")')
+  };
+
+  await cdp.eval('(function(){var p=document.getElementById("templePanel");if(p)p.classList.add("hidden");})(); document.getElementById("againBtn").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 20000, 'the next run');
+  await sleep(600);
+  report.checks.newRun = { portal: await cdp.eval(S.portal) };
+  const dead2 = await die(cdp);
+  report.checks.newRunOffer = { dead: dead2, adBtn: await cdp.eval(S.adBtn) };
+  report.shots.push(await cdp.shot(scenario + '-5-new-run-offer'));
+}
+
+async function scenarioNoFill(cdp, report) {
+  report.checks.portal = await cdp.eval(S.portal);
+  await startRun(cdp);
+  const dead = await die(cdp);
+  report.checks.death = dead;
+  report.checks.offerOnDeath = await cdp.eval(S.adBtn);
+  await cdp.eval('document.getElementById("portalAdBtn").click(), true');
+  await sleep(3500);
+  report.checks.afterNoFill = {
+    state: await cdp.eval(S.state),
+    over: await cdp.eval(S.overVisible),
+    toast: await cdp.eval(S.toast),
+    offer: await cdp.eval(S.adBtn),
+    revive: await cdp.eval(S.reviveBtn),
+    portal: await cdp.eval(S.portal)
+  };
+  report.shots.push(await cdp.shot(scenario + '-1-nofill-message'));
+  await cdp.eval('document.getElementById("againBtn").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 25000, 'a new run after the no-fill');
+  report.checks.recovered = { state: await cdp.eval(S.state), wave: await cdp.eval(S.wave), portal: await cdp.eval(S.portal) };
+}
+
+async function scenarioStock(cdp, report) {
+  report.checks.portal = await cdp.eval(S.portal);
+  report.checks.adButtonAnywhere = await cdp.eval('!!document.querySelector("#portalAdBtn")');
+  report.checks.run = await startRun(cdp);
+  report.checks.death = await die(cdp);
+  report.checks.revive = await cdp.eval(S.reviveBtn);
+  report.checks.adBtn = await cdp.eval(S.adBtn);
+  report.shots.push(await cdp.shot(scenario + '-1-death-screen'));
+  await cdp.eval('document.getElementById("reviveBtn").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 25000, 'the free revive');
+  report.checks.freeRevive = { state: await cdp.eval(S.state), wave: await cdp.eval(S.wave), hp: await cdp.eval(S.hp) };
+  await cdp.eval('window.__nile.qaOpenTemple(), true');
+  await sleep(1500);
+  report.checks.templeOffer = await cdp.eval(S.ankhCard);
+  report.shots.push(await cdp.shot(scenario + '-2-temple-no-offer'));
+  report.checks.sdkRequests = cdp.requests.filter((u) => /gamepix|playgama|bridge|portal\.js/i.test(u));
+}
+
+async function scenarioBridge(cdp, report) {
+  report.checks.portal = await cdp.eval(S.portal);
+  report.checks.bridgeLog = await cdp.eval('window.__BRIDGE ? window.__BRIDGE.log.slice() : null');
+  report.checks.run = await startRun(cdp);
+  report.checks.death = await die(cdp);
+  report.checks.offerOnDeath = await cdp.eval(S.adBtn);
+  report.shots.push(await cdp.shot(scenario + '-1-death-screen'));
+  await cdp.eval('document.getElementById("portalAdBtn").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 40000, 'the revive');
+  await sleep(900);
+  report.checks.afterRevive = {
+    state: await cdp.eval(S.state),
+    wave: await cdp.eval(S.wave),
+    hp: await cdp.eval(S.hp),
+    maxHp: await cdp.eval(S.maxHp),
+    portal: await cdp.eval(S.portal)
+  };
+  report.shots.push(await cdp.shot(scenario + '-2-after-revive'));
+  await cdp.eval('window.__nile.qaOpenTemple(), true');
+  await sleep(1200);
+  const coins0 = await cdp.eval(S.coins);
+  report.checks.templeOffer = await cdp.eval(S.ankhCard);
+  await cdp.eval('document.querySelector("[data-act=\'adAnkh\']").click(), true');
+  await sleep(3000);
+  const coins1 = await cdp.eval(S.coins);
+  report.checks.afterAnkh = { coins: coins1, gained: coins1 - coins0, card: await cdp.eval(S.ankhCard), portal: await cdp.eval(S.portal) };
+  report.shots.push(await cdp.shot(scenario + '-3-after-ankh'));
+  report.checks.bridgeLogAfter = await cdp.eval('window.__BRIDGE.log.slice()');
+}
+
+async function scenarioRealSdk(cdp, report) {
+  report.checks.portal = await cdp.eval(S.portal);
+  report.checks.sdkLoaded = await cdp.eval('!!window.GamePix');
+  report.checks.sdkRequests = cdp.requests.filter((u) => /gamepix/.test(u));
+  await startRun(cdp);
+  report.checks.death = await die(cdp);
+  report.checks.offerOnDeath = await cdp.eval(S.adBtn);
+  report.shots.push(await cdp.shot(scenario + '-1-death-screen'));
+  if (report.checks.offerOnDeath.visible) {
+    await cdp.eval('document.getElementById("portalAdBtn").click(), true');
+    await sleep(7000);
+    report.checks.afterRealAd = {
+      state: await cdp.eval(S.state),
+      toast: await cdp.eval(S.toast),
+      offer: await cdp.eval(S.adBtn),
+      revive: await cdp.eval(S.reviveBtn),
+      portal: await cdp.eval(S.portal)
+    };
+    report.shots.push(await cdp.shot(scenario + '-2-real-sdk-result'));
+  }
+}
+
+// ------------------------------------------------------------------------- runner
+const scenarios = { ladder: scenarioLadder, nofill: scenarioNoFill, stock: scenarioStock, bridge: scenarioBridge, realsdk: scenarioRealSdk };
+const runScenario = scenarios[scenario];
+if (!runScenario) throw new Error('unknown scenario: ' + scenario);
+
+const report = { edition, scenario, startedAt: new Date().toISOString(), checks: {}, steps: [], shots: [], pageErrors: [] };
+let server = null;
+let chrome = null;
+let ws = null;
+const httpPort = 8100 + Math.floor(Math.random() * 300);
+const devPort = 9300 + Math.floor(Math.random() * 300);
+
+try {
+  const dir = await prepareBuild();
+  server = startServer(dir, httpPort);
+  await sleep(700);
+  const started = await startChrome(devPort, '/tmp/nile-chrome-' + scenario);
+  chrome = started.proc;
+  const target = await newPage(devPort);
+  ws = new WebSocket(target.webSocketDebuggerUrl);
+  const cdp = new CDP(ws);
+  await cdp.open();
+  const outcome = scenario === 'nofill' ? '&gpx=nofill' : '';
+  await boot(cdp, 'http://127.0.0.1:' + httpPort + '/index.html?qa=1' + outcome);
+  await runScenario(cdp, report);
+  report.pageErrors = cdp.errors.slice(0, 10);
+  report.allRequests = cdp.requests.length;
+  report.ok = true;
+} catch (e) {
+  report.ok = false;
+  report.failure = String((e && e.stack) || e);
+} finally {
+  try { if (ws) ws.close(); } catch (e) {}
+  try { if (chrome) chrome.kill('SIGKILL'); } catch (e) {}
+  try { if (server) server.kill('SIGKILL'); } catch (e) {}
+  await writeFile(outFile, JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ ok: report.ok, failure: report.failure, out: outFile, shots: report.shots }, null, 2));
+}

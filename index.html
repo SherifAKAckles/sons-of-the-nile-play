@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Defend the river temples in Sons of the Nile, an Egyptian ink-wash arena brawler.">
   <title>Sons of the Nile</title>
+  <!--PORTAL_HEAD-->
   <link rel="stylesheet" href="./play.css">
   <link rel="preload" as="image" href="./intro-poster.jpg">
   <style>
@@ -38,6 +39,13 @@
     // narration is the point). Skip always visible; seen-intro remembered so returning
     // players go straight to the game, with a Watch intro replay button. ?intro=1 forces it.
     const KEY='sons-of-nile-intro-seen';
+    // PORTAL EDITION -----------------------------------------------------------
+    // '' is the stock build, which is what itch and the GitHub Pages play link get:
+    // nothing from any portal is requested and the game is exactly the game.
+    // 'gamepix' and 'playgama' are the portal editions, stamped by build.mjs. Each
+    // loads portal.js, which brings its platform SDK up before the bundle starts and
+    // runs the rewarded ladder; a portal that is slow or absent never holds the game.
+    const PORTAL_EDITION = '';
     const intro=document.getElementById('intro'),video=document.getElementById('introVideo');
     const tap=document.getElementById('tapBegin'),skip=document.getElementById('skipIntro'),watch=document.getElementById('watchIntro');
     const force=new URLSearchParams(location.search).has('intro');
@@ -51,10 +59,12 @@
       // the script URL. A new deployment is therefore a new URL and cannot be served
       // from the old cache entry, while a save in local storage is untouched.
       const load=(v)=>import('./play.js'+(v?'?v='+encodeURIComponent(v):''));
-      fetch('./version.json',{cache:'no-store'})
+      const bootGame=()=>fetch('./version.json',{cache:'no-store'})
         .then((r)=>(r.ok?r.json():null))
         .then((j)=>{ window.__buildVersion=(j&&j.v)||null; load(j&&j.v); })
         .catch(()=>load(null));
+      if(PORTAL_EDITION) import('./portal.js').then((m)=>m.bootPortal(PORTAL_EDITION)).catch(()=>false).then(bootGame);
+      else bootGame();
     }
     // Watch intro is a title-screen replay button only: it must never sit over
     // gameplay. The game builds its title as #titlePanel (removed from view with
