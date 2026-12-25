@@ -55,7 +55,15 @@ let pending = false;
 // gets one at most - and its own count so a test can prove both.
 let started = false;
 let lastPause = null;
+let pauses = 0;
 let interstitials = 0;
+
+// One pause ad every third wave break, on top of the bridge's own minimum interval.
+// A campaign is 30 waves and a wave is often cleared in 60-90 seconds, so the bridge's
+// timer alone would put an ad at nearly every break - up to 30 in one campaign, which
+// is how a portal game loses the audience the ads were paying for. Third is the
+// starting point, not a finding: change this number when the numbers say so.
+const INTERSTITIAL_EVERY = 3;
 
 function call(name) {
   if (handlers && typeof handlers[name] === 'function') {
@@ -432,9 +440,10 @@ const NilePortal = {
   refreshOffers: function () { refresh(); },
   ankhOfferOpen: function () { return canOffer('ankh').ok; },
   // The game's natural pause: the between-wave Temple. An interstitial may be shown
-  // here, once per pause, and nowhere else - never before the first run has started,
-  // never on the death screen while the revive offer is up. Only the Playgama edition
-  // carries one; GamePix keeps running exactly as its live listing does.
+  // here, once per pause and only every INTERSTITIAL_EVERY pauses, and nowhere else -
+  // never before the first run has started, never on the death screen while the revive
+  // offer is up. Only the Playgama edition carries one; GamePix keeps running exactly
+  // as its live listing does.
   templeOpened: function (info) {
     info = info || {};
     if (!NilePortal.enabled || !adapter || adapter.id !== 'playgama') return false;
@@ -443,6 +452,8 @@ const NilePortal = {
     const key = run.key + ':' + (info.wave || 0);
     if (key === lastPause) return false;
     lastPause = key;
+    pauses += 1;
+    if (pauses % INTERSTITIAL_EVERY !== 0) return false;
     const shown = adapter.interstitial();
     if (shown) {
       interstitials += 1;
@@ -487,6 +498,7 @@ const NilePortal = {
       run: { key: run.key, ads: run.ads, reviveDeclined: run.reviveDeclined, ankhDeclined: run.ankhDeclined },
       canRevive: canOffer('revive'),
       canAnkh: canOffer('ankh'),
+      pauses: pauses,
       interstitials: interstitials,
       log: log.slice(-40)
     };

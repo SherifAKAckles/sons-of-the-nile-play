@@ -13,6 +13,8 @@
 //   node tests/portal-ads/drive.mjs --edition gamepix --scenario closed
 //   node tests/portal-ads/drive.mjs --edition playgama --scenario bridgedouble
 //   node tests/portal-ads/drive.mjs --edition playgama --scenario interstitial
+//   node tests/portal-ads/drive.mjs --edition playgama --scenario cadence
+//   node tests/portal-ads/drive.mjs --edition playgama --scenario cadence1
 //   node tests/portal-ads/drive.mjs --edition stock    --scenario nobridge
 //
 // Screenshots go to /downloads/portal-ads-<scenario>-<n>.png.
@@ -133,6 +135,15 @@ async function prepareBuild() {
     if (!src.includes(url)) throw new Error('portal.js does not name the SDK URL');
     await cp(join(stub, 'gamepix-stub.js'), join(dir, 'gamepix-stub.js'));
     await writeFile(portalPath, src.replace(url, './gamepix-stub.js'));
+  }
+  // The throttle is a constant in the shipped file; two scenarios run the same build
+  // with it at 1, so the constant - not the bridge's own timer - is what the run shows.
+  if (scenario === 'interstitial' || scenario === 'cadence1') {
+    const portalPath = join(dir, 'portal.js');
+    const src = await readFile(portalPath, 'utf8');
+    const line = 'const INTERSTITIAL_EVERY = 3;';
+    if (!src.includes(line)) throw new Error('portal.js does not carry the throttle constant');
+    await writeFile(portalPath, src.replace(line, 'const INTERSTITIAL_EVERY = 1;'));
   }
   if (edition === 'playgama') {
     const indexPath = join(dir, 'index.html');
@@ -578,6 +589,51 @@ async function scenarioInterstitial(cdp, report) {
   report.shots.push(await cdp.shot(scenario + '-3-death-temple'));
 }
 
+// The throttle: seven wave breaks in one run, and which of them asked for an ad.
+async function scenarioCadence(cdp, report) {
+  const calls = 'window.__BRIDGE.log.filter(function(x){return x.indexOf("showInterstitial")===0}).length';
+  const templeOpen = '(function(){var p=document.getElementById("templePanel");return !!p&&!p.classList.contains("hidden")})()';
+  await startRun(cdp);
+  await cdp.eval('window.__nile.tickMode(true), true');
+  const breaks = [];
+  for (let wave = 1; wave <= 7; wave++) {
+    for (let i = 0; i < 40; i++) {
+      if (await cdp.eval('!!document.querySelector("button[data-boon]")')) break;
+      await cdp.eval('window.__nile.clearWave(), true');
+      await cdp.eval('window.__nile.tick(60), true');
+    }
+    await cdp.waitFor('!!document.querySelector("button[data-boon]")', 30000, 'the boon card at wave ' + wave);
+    // The boon card hands off to the Temple on a UI timer, which only runs on the real
+    // loop; hand the renderer back before the press.
+    await cdp.eval('window.__nile.tickMode(false), true');
+    await sleep(300);
+    const before = await cdp.eval(calls);
+    const pausesBefore = await cdp.eval('window.NilePortal.state().pauses');
+    await cdp.eval('document.querySelector("button[data-boon]").click(), true');
+    await sleep(1100);
+    await cdp.waitFor(templeOpen, 30000, 'the Temple at wave ' + wave);
+    await sleep(500);
+    const after = await cdp.eval(calls);
+    breaks.push({
+      wave: await cdp.eval(S.wave),
+      pauses: await cdp.eval('window.NilePortal.state().pauses'),
+      pausesBefore,
+      requested: after - before,
+      calls: after,
+      interstitials: await cdp.eval('window.NilePortal.state().interstitials')
+    });
+    await cdp.eval('document.getElementById("templeClose").click(), true');
+    await cdp.waitFor('window.__nile.state === "playing"', 20000, 'play after wave ' + wave);
+    await sleep(300);
+    await cdp.eval('window.__nile.tickMode(true), true');
+  }
+  report.checks.breaks = breaks;
+  report.checks.requestedAt = breaks.filter((b) => b.requested > 0).map((b) => b.wave);
+  report.checks.requestedCount = breaks.reduce((n, b) => n + b.requested, 0);
+  report.checks.final = await cdp.eval(S.portal);
+  report.shots.push(await cdp.shot(scenario + '-1-break-' + breaks.length));
+}
+
 // Proof 5: with no bridge there is no call at all - the stock build, driven the same way.
 async function scenarioNoBridge(cdp, report) {
   const templeOpen = '(function(){var p=document.getElementById("templePanel");return !!p&&!p.classList.contains("hidden")})()';
@@ -624,7 +680,7 @@ async function scenarioBridgeDouble(cdp, report) {
 }
 
 // ------------------------------------------------------------------------- runner
-const scenarios = { ladder: scenarioLadder, nofill: scenarioNoFill, stock: scenarioStock, bridge: scenarioBridge, realsdk: scenarioRealSdk, abuse: scenarioAbuse, slow: scenarioSlow, closed: scenarioClosed, bridgedouble: scenarioBridgeDouble, interstitial: scenarioInterstitial, nobridge: scenarioNoBridge };
+const scenarios = { ladder: scenarioLadder, nofill: scenarioNoFill, stock: scenarioStock, bridge: scenarioBridge, realsdk: scenarioRealSdk, abuse: scenarioAbuse, slow: scenarioSlow, closed: scenarioClosed, bridgedouble: scenarioBridgeDouble, interstitial: scenarioInterstitial, cadence: scenarioCadence, cadence1: scenarioCadence, nobridge: scenarioNoBridge };
 const runScenario = scenarios[scenario];
 if (!runScenario) throw new Error('unknown scenario: ' + scenario);
 
