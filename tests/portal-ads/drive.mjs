@@ -12,6 +12,8 @@
 //   node tests/portal-ads/drive.mjs --edition gamepix --scenario slow
 //   node tests/portal-ads/drive.mjs --edition gamepix --scenario closed
 //   node tests/portal-ads/drive.mjs --edition playgama --scenario bridgedouble
+//   node tests/portal-ads/drive.mjs --edition playgama --scenario interstitial
+//   node tests/portal-ads/drive.mjs --edition stock    --scenario nobridge
 //
 // Screenshots go to /downloads/portal-ads-<scenario>-<n>.png.
 
@@ -481,6 +483,133 @@ async function scenarioClosed(cdp, report) {
   report.checks.recovered = { state: await cdp.eval(S.state), portal: await cdp.eval(S.portal) };
 }
 
+// The pause-screen interstitial: five things to prove, in the order a player meets them.
+async function scenarioInterstitial(cdp, report) {
+  const count = 'window.NilePortal.state().interstitials';
+  const calls = 'window.__BRIDGE.log.filter(function(x){return x.indexOf("showInterstitial")===0}).length';
+  const templeOpen = '(function(){var p=document.getElementById("templePanel");return !!p&&!p.classList.contains("hidden")})()';
+
+  async function clearWaveToTemple(label) {
+    await cdp.eval('window.__nile.tickMode(true), true');
+    for (let i = 0; i < 40; i++) {
+      if (await cdp.eval('!!document.querySelector("button[data-boon]")')) break;
+      await cdp.eval('window.__nile.clearWave(), true');
+      await cdp.eval('window.__nile.tick(60), true');
+    }
+    await cdp.waitFor('!!document.querySelector("button[data-boon]")', 30000, 'the boon card (' + label + ')');
+    await cdp.eval('window.__nile.tickMode(false), true');
+    await sleep(400);
+    await cdp.eval('document.querySelector("button[data-boon]").click(), true');
+    await sleep(1200);
+    await cdp.waitFor(templeOpen, 30000, 'the between-wave Temple (' + label + ')');
+    await sleep(600);
+  }
+
+  report.checks.portalAtTitle = await cdp.eval(S.portal);
+
+  // Proof 2: nothing before the first run. The title screen opens the same Temple.
+  await cdp.eval('document.getElementById("templeBtn0").click(), true');
+  await cdp.waitFor(templeOpen, 20000, 'the title Temple');
+  await sleep(700);
+  report.checks.beforeFirstRun = {
+    state: await cdp.eval(S.state), count: await cdp.eval(count), calls: await cdp.eval(calls)
+  };
+  report.shots.push(await cdp.shot(scenario + '-1-title-temple'));
+  await cdp.eval('document.getElementById("templeClose").click(), true');
+  await sleep(500);
+
+  // Proof 1: exactly one, at the between-wave Temple.
+  const run = await startRun(cdp);
+  report.steps.push({ step: 'run started', run });
+  await clearWaveToTemple('wave break 1');
+  report.checks.betweenWaves = {
+    state: await cdp.eval(S.state), wave: await cdp.eval(S.wave),
+    count: await cdp.eval(count), calls: await cdp.eval(calls),
+    portal: await cdp.eval(S.portal)
+  };
+  report.shots.push(await cdp.shot(scenario + '-2-temple-interstitial'));
+
+  // The same pause must not be sold twice, even if the portal is asked again.
+  const again = await cdp.eval('window.NilePortal.templeOpened({betweenWaves:true,deathScreen:false,wave:window.__nile.wave})');
+  report.checks.samePauseTwice = {
+    secondCallReturned: again, count: await cdp.eval(count), calls: await cdp.eval(calls)
+  };
+
+  // Proof 4: a failing interstitial is swallowed and play carries on.
+  await cdp.eval('document.getElementById("templeClose").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 20000, 'play after the Temple');
+  await cdp.eval('window.__BRIDGE.setInterstitialOutcome("fail"), true');
+  await clearWaveToTemple('wave break 2, interstitial rejects');
+  report.checks.failingInterstitial = {
+    state: await cdp.eval(S.state), wave: await cdp.eval(S.wave),
+    count: await cdp.eval(count), calls: await cdp.eval(calls),
+    pageErrors: cdp.errors.length
+  };
+  await cdp.eval('document.getElementById("templeClose").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 20000, 'play after the failed interstitial');
+  report.checks.playContinues = { state: await cdp.eval(S.state), wave: await cdp.eval(S.wave), hp: await cdp.eval(S.hp) };
+
+  // A bridge with no interstitial method at all: no call, no error.
+  await cdp.eval('delete window.bridge.advertisement.showInterstitial, true');
+  const callsBeforeMissing = await cdp.eval(calls);
+  await clearWaveToTemple('wave break 3, no showInterstitial');
+  report.checks.missingMethod = {
+    state: await cdp.eval(S.state),
+    callsBefore: callsBeforeMissing, calls: await cdp.eval(calls),
+    count: await cdp.eval(count), pageErrors: cdp.errors.length
+  };
+  await cdp.eval('document.getElementById("templeClose").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 20000, 'play after the missing method');
+
+  // Proof 3: never on the death screen while the revive offer is up.
+  const countBeforeDeath = await cdp.eval(count);
+  const callsBeforeDeath = await cdp.eval(calls);
+  const dead = await die(cdp);
+  report.checks.death = { dead, adBtn: await cdp.eval(S.adBtn), revive: await cdp.eval(S.reviveBtn) };
+  await cdp.eval('document.getElementById("overTempleBtn").click(), true');
+  await cdp.waitFor(templeOpen, 20000, 'the death-screen Temple');
+  await sleep(900);
+  report.checks.deathScreenTemple = {
+    state: await cdp.eval(S.state),
+    countBefore: countBeforeDeath, count: await cdp.eval(count),
+    callsBefore: callsBeforeDeath, calls: await cdp.eval(calls),
+    adBtn: await cdp.eval(S.adBtn)
+  };
+  report.shots.push(await cdp.shot(scenario + '-3-death-temple'));
+}
+
+// Proof 5: with no bridge there is no call at all - the stock build, driven the same way.
+async function scenarioNoBridge(cdp, report) {
+  const templeOpen = '(function(){var p=document.getElementById("templePanel");return !!p&&!p.classList.contains("hidden")})()';
+  report.checks.globals = {
+    portal: await cdp.eval(S.portal),
+    bridge: await cdp.eval('typeof window.bridge'),
+    NilePortal: await cdp.eval('typeof window.NilePortal'),
+    gamepix: await cdp.eval('typeof window.GamePix')
+  };
+  await startRun(cdp);
+  await cdp.eval('window.__nile.tickMode(true), true');
+  for (let i = 0; i < 40; i++) {
+    if (await cdp.eval('!!document.querySelector("button[data-boon]")')) break;
+    await cdp.eval('window.__nile.clearWave(), true');
+    await cdp.eval('window.__nile.tick(60), true');
+  }
+  await cdp.waitFor('!!document.querySelector("button[data-boon]")', 30000, 'the boon card');
+  await cdp.eval('window.__nile.tickMode(false), true');
+  await sleep(400);
+  await cdp.eval('document.querySelector("button[data-boon]").click(), true');
+  await sleep(1200);
+  await cdp.waitFor(templeOpen, 30000, 'the between-wave Temple');
+  await sleep(600);
+  report.checks.temple = { state: await cdp.eval(S.state), wave: await cdp.eval(S.wave) };
+  report.checks.adRequests = cdp.requests.filter((u) => /gamepix|playgama|bridge\.js|portal\.js/.test(u));
+  await cdp.eval('document.getElementById("templeClose").click(), true');
+  await cdp.waitFor('window.__nile.state === "playing"', 20000, 'play after the Temple');
+  report.checks.playContinues = { state: await cdp.eval(S.state), wave: await cdp.eval(S.wave) };
+  report.checks.pageErrors = cdp.errors.length;
+  report.shots.push(await cdp.shot(scenario + '-1-temple-no-bridge'));
+}
+
 async function scenarioBridgeDouble(cdp, report) {
   await startRun(cdp);
   await die(cdp);
@@ -495,7 +624,7 @@ async function scenarioBridgeDouble(cdp, report) {
 }
 
 // ------------------------------------------------------------------------- runner
-const scenarios = { ladder: scenarioLadder, nofill: scenarioNoFill, stock: scenarioStock, bridge: scenarioBridge, realsdk: scenarioRealSdk, abuse: scenarioAbuse, slow: scenarioSlow, closed: scenarioClosed, bridgedouble: scenarioBridgeDouble };
+const scenarios = { ladder: scenarioLadder, nofill: scenarioNoFill, stock: scenarioStock, bridge: scenarioBridge, realsdk: scenarioRealSdk, abuse: scenarioAbuse, slow: scenarioSlow, closed: scenarioClosed, bridgedouble: scenarioBridgeDouble, interstitial: scenarioInterstitial, nobridge: scenarioNoBridge };
 const runScenario = scenarios[scenario];
 if (!runScenario) throw new Error('unknown scenario: ' + scenario);
 

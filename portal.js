@@ -50,6 +50,12 @@ let handlers = null;
 let adapter = null;
 let ready = false;
 let pending = false;
+// The interstitial is a pause-screen ad, not part of the rewarded ladder: it pays
+// nothing, so it has its own two guards - a run must have started, and each pause
+// gets one at most - and its own count so a test can prove both.
+let started = false;
+let lastPause = null;
+let interstitials = 0;
 
 function call(name) {
   if (handlers && typeof handlers[name] === 'function') {
@@ -289,7 +295,18 @@ const playgama = {
       note('playgama:game_ready');
     } catch (e) { warn(e); }
   },
-  gameStart: function () {}
+  gameStart: function () {},
+  // A full-screen ad at a natural pause. Nothing is granted for it, so it is fire and
+  // forget: a missing method, a rejection or a throw is swallowed and play carries on.
+  interstitial: function () {
+    const b = br();
+    if (!b || !b.advertisement || typeof b.advertisement.showInterstitial !== 'function') return false;
+    try {
+      const p = b.advertisement.showInterstitial();
+      if (p && typeof p.catch === 'function') p.catch(warn);
+    } catch (e) { warn(e); return false; }
+    return true;
+  },
 };
 
 // ------------------------------------------------------------------ the ladder
@@ -305,6 +322,7 @@ const lifecycle = {
   },
   // Real gameplay starts.
   gameStart: function () {
+    started = true;
     if (adapter && adapter.gameStart) adapter.gameStart();
     note('lifecycle:gameStart');
   }
@@ -413,6 +431,25 @@ const NilePortal = {
   // The game's death screen and Temple ask for a redraw whenever their state changes.
   refreshOffers: function () { refresh(); },
   ankhOfferOpen: function () { return canOffer('ankh').ok; },
+  // The game's natural pause: the between-wave Temple. An interstitial may be shown
+  // here, once per pause, and nowhere else - never before the first run has started,
+  // never on the death screen while the revive offer is up. Only the Playgama edition
+  // carries one; GamePix keeps running exactly as its live listing does.
+  templeOpened: function (info) {
+    info = info || {};
+    if (!NilePortal.enabled || !adapter || adapter.id !== 'playgama') return false;
+    if (!ready || !started) return false;
+    if (!info.betweenWaves || info.deathScreen) return false;
+    const key = run.key + ':' + (info.wave || 0);
+    if (key === lastPause) return false;
+    lastPause = key;
+    const shown = adapter.interstitial();
+    if (shown) {
+      interstitials += 1;
+      note('interstitial:request:' + key);
+    }
+    return shown;
+  },
   // A new run is the only thing that resets the ladder.
   newRun: function () {
     run.key += 1;
@@ -450,6 +487,7 @@ const NilePortal = {
       run: { key: run.key, ads: run.ads, reviveDeclined: run.reviveDeclined, ankhDeclined: run.ankhDeclined },
       canRevive: canOffer('revive'),
       canAnkh: canOffer('ankh'),
+      interstitials: interstitials,
       log: log.slice(-40)
     };
   }

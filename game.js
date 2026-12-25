@@ -41742,8 +41742,15 @@ function initGame(root) {
     buildTemple();
     hideAllPanels();
     document.getElementById("templePanel").classList.remove("hidden");
+    var _templeWasOver = G.state === "over" || !!player.dead;
     if (G.state === "title" || G.state === "over") {
     } else G.state = "temple";
+    // PORTAL: the between-wave Temple is this game's natural pause. Portal builds may
+    // show an interstitial here and nowhere else; portal.js decides whether the edition
+    // shows one at all, and refuses before the first run and on the death screen.
+    if (PORTAL && PORTAL.templeOpened) {
+      PORTAL.templeOpened({ betweenWaves: !!fromWave, deathScreen: _templeWasOver, wave: G.wave });
+    }
   }
   function closeTemple() {
     SIMCOUNTS.closeTemple += 1;

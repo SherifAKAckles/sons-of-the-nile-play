@@ -2,6 +2,10 @@
   "advertisement": {
     "rewarded": {
       "disable": false
-    }
+    },
+    "interstitial": {
+      "disable": false
+    },
+    "initialInterstitialDelay": 60
   }
 }

@@ -2,12 +2,15 @@
 //
 // It implements the surface documented at wiki.playgama.com/playgama/bridge-sdk/api that
 // portal.js uses: initialize, the loading progress, game_ready, the pause and audio
-// events, and rewarded ads reported through REWARDED_STATE_CHANGED. Test only; it is
-// never shipped.
+// events, rewarded ads reported through REWARDED_STATE_CHANGED, and the interstitial
+// call the pause screen makes. Test only; it is never shipped.
 (function () {
   // ?bridge=rewarded|closed|failed|double picks the outcome for this page load.
   var q = (location.search.match(/[?&]bridge=([a-z]+)/) || [])[1];
   var outcome = q || window.__BRIDGE_OUTCOME || 'rewarded';
+  // ?interstitial=fail rejects, ?interstitial=throw throws; anything else resolves.
+  var intQ = (location.search.match(/[?&]interstitial=([a-z]+)/) || [])[1];
+  var intOutcome = intQ || 'shown';
   var log = [];
   var adSubs = [];
   var platSubs = {};
@@ -49,6 +52,22 @@
       adSubs.push(cb);
       log.push('advertisement.on:' + name);
       return function () {};
+    },
+    get isInterstitialSupported() { return true; },
+    showInterstitial: function () {
+      log.push('showInterstitial');
+      if (intOutcome === 'throw') throw new Error('bridge exploded');
+      return new Promise(function (resolve, reject) {
+        setTimeout(function () {
+          if (intOutcome === 'fail') {
+            log.push('interstitial_state:failed');
+            reject(new Error('no fill'));
+            return;
+          }
+          log.push('interstitial_state:closed');
+          resolve({ success: true });
+        }, 60);
+      });
     },
     showRewarded: function (placement) {
       log.push('showRewarded:' + (placement || ''));
@@ -93,6 +112,7 @@
   };
   window.__BRIDGE = {
     setOutcome: function (o) { outcome = o; log.push('outcome:' + o); },
+    setInterstitialOutcome: function (o) { intOutcome = o; log.push('interstitial_outcome:' + o); },
     setAudioEnabled: function (on) { platform.isAudioEnabled = !!on; platEmit('audio_state_changed', !!on); },
     setPaused: function (on) { platform.isPaused = !!on; platEmit('pause_state_changed', !!on); },
     log: log
