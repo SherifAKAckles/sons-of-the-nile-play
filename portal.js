@@ -234,6 +234,59 @@ function bindBridgeEvents(b) {
   }
 }
 
+// Playgama requires player data to travel through the Bridge Storage module so it can
+// reach cloud saves, and it is one of the required SDK steps. The game's own store is a
+// synchronous localStorage read taken before the first frame, and turning it async would
+// reach into every screen that reads it. So the cloud copy is pulled in BEFORE the game
+// bundle loads - bootPortal is awaited ahead of it - and every write of the profile key
+// is mirrored back to Bridge. localStorage stays the single source the game reads, so
+// there is still one code path and a mock or absent platform cannot break a save.
+const SAVE_KEY = 'nile_profile_v2';
+let saveMirror = false;
+
+function saveRevision(json) {
+  try { return JSON.parse(json || '{}').revision || 0; } catch (e) { return 0; }
+}
+
+function hydrateSave(b) {
+  if (!b || !b.storage || typeof b.storage.get !== 'function') return Promise.resolve(false);
+  return Promise.resolve()
+    .then(function () { return b.storage.get([SAVE_KEY]); })
+    .then(function (data) {
+      const remote = data && data[0];
+      if (typeof remote !== 'string' || !remote) return false;
+      let local = null;
+      try { local = localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
+      // The newer revision wins, so a player who progressed on this device is never
+      // rolled back by a stale cloud copy.
+      if (saveRevision(remote) < saveRevision(local)) return false;
+      try { localStorage.setItem(SAVE_KEY, remote); } catch (e) { return false; }
+      note('playgama:storage:hydrated:' + saveRevision(remote));
+      return true;
+    })
+    .catch(function (e) { warn(e); return false; });
+}
+
+function mirrorSave(b) {
+  if (saveMirror || !b || !b.storage || typeof b.storage.set !== 'function') return;
+  let proto;
+  try { proto = Object.getPrototypeOf(window.localStorage); } catch (e) { return; }
+  const original = proto && proto.setItem;
+  if (typeof original !== 'function') return;
+  proto.setItem = function (key, value) {
+    const result = original.apply(this, arguments);
+    if (key === SAVE_KEY) {
+      try {
+        const p = b.storage.set(key, String(value));
+        if (p && typeof p.catch === 'function') p.catch(warn);
+      } catch (e) { warn(e); }
+    }
+    return result;
+  };
+  saveMirror = true;
+  note('playgama:storage:mirror');
+}
+
 const playgama = {
   id: 'playgama',
   start: function () {
@@ -253,7 +306,8 @@ const playgama = {
         try { id = b.platform && b.platform.id; } catch (e) { warn(e); }
         note('playgama:initialized:' + (id || 'unknown'));
         bindBridgeEvents(b);
-        return true;
+        // Saves go through the Bridge before the game reads its own store.
+        return hydrateSave(b).then(function () { mirrorSave(b); return true; });
       })
       .catch(function (e) {
         warn(e);
